@@ -1,0 +1,9 @@
+%% title: Records / RunStore
+%% source: src/inferrsi/harness/records/__init__.py, src/inferrsi/harness/records/_run_store.py
+flowchart TB
+    allocate("allocate_attempt<br/>预分配 attempt_id"):::neutral --> store("RunStore<br/>绑定执行输入 · 追加记录版本"):::control
+    evidence("Executor 证据<br/>阶段结果 · 产物 · 清理"):::execution --> store
+    store --> ref("record_ref<br/>attempt_id · record_version · artifact"):::control
+    store --> artifact("产物按 SHA-256 寻址"):::neutral
+    ref --> read("RunStoreReader<br/>按记录版本复读"):::analysis
+    artifact --> read

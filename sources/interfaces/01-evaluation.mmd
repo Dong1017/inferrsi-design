@@ -1,0 +1,41 @@
+%% title: 单次评测 · 准备 → 执行 → 离线裁决
+%% source: src/inferrsi/apps/api.py, src/inferrsi/apps/handoff/bridge.py#L405, src/inferrsi/harness/records/_run_store.py#L698, docs/contracts/current-design.md#L75
+sequenceDiagram
+    participant U as CLI / Python
+    participant A as Apps
+    participant B as Benchmark
+    participant H as Harness
+    participant T as 运行靶 / Worker
+    participant R as RunStore / 产物库
+
+    rect rgb(241, 247, 237)
+        U->>A: prepare · 任务请求
+        A->>B: PreparationService.prepare(request)
+        B-->>A: 冻结协议 + 资源引用
+        A-->>U: archive_prepared → prepared_ref
+    end
+
+    rect rgb(236, 246, 245)
+        Note over U,H: 宿主预分配 attempt_id · 低层可用 allocate_attempt
+        U->>A: execute · prepared_ref + 原 attempt
+        A->>A: bind_execution · 固定协议、靶、证据范围
+        A->>H: execute_attempt(store, target, spec)
+        H->>R: 校验后注册 · 锁与幂等检查
+        H->>T: 通过预算、资源与身份门后执行
+        T-->>H: 测量、产物与清理事实
+        H->>R: 提交记录和产物引用
+        R-->>H: 固定 record_ref
+        H-->>A: 执行记录
+        A-->>U: AppsResultV1
+    end
+
+    rect rgb(249, 245, 233)
+        U->>A: assess · record_ref<br/>+ primary_claim_id + primary_scope
+        A->>R: RunStoreReader.from_mount → read
+        R-->>A: 固定记录与产物引用
+        A->>A: 核对主 claim、operation、身份与 scope
+        A->>B: assess(prepared, to_evidence(record), artifacts=…)
+        B->>R: 经 AssessmentArtifacts.open 读取产物
+        B-->>A: 指标 · 裁决 · 适用范围
+        A-->>U: archive_assessment → assessment_ref
+    end

@@ -1,0 +1,10 @@
+%% title: 候选生成 → 收集 → 独立评测
+%% source: src/inferrsi/harness/executor/_generation.py#L19, src/inferrsi/apps/handoff/candidate_provider.py#L35, src/inferrsi/apps/handoff/candidate_provider.py#L65
+flowchart TB
+    caller("调用方编排<br/>冻结任务与生成上下文"):::control --> plan("prepare_generation<br/>封存 ExecutionSpec"):::decision
+    policy("带策略引用时核验<br/>前轮证据反馈"):::analysis -.-> plan
+    plan --> run("execute_attempt<br/>启动、取证、提交"):::execution
+    run --> record("成功的固定记录与产物"):::neutral
+    record --> collect("Apps · collect_candidate<br/>绑定候选身份"):::decision
+    collect --> next("候选提案<br/>可发起独立 evaluation attempt"):::execution
+    next -.->|"按显式策略将证据用于下一轮"| policy

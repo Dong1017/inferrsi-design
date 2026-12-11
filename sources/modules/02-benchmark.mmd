@@ -1,0 +1,7 @@
+%% title: Benchmark
+%% source: src/inferrsi/benchmark/preparation.py, src/inferrsi/benchmark/assessment.py, src/inferrsi/benchmark/README.md
+flowchart TB
+    registry("任务注册表"):::neutral --> prepare("Prepare<br/>冻结协议与任务资源"):::decision
+    prepare -->|由 Apps 交接| run("Harness<br/>执行与保留证据"):::execution
+    run -->|固定证据经 Apps 交接| assess("Assess<br/>按任务规则评测留存证据"):::decision
+    assess --> verdict("指标 · 裁决 · 结论范围"):::neutral

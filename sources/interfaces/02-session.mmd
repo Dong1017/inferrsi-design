@@ -1,0 +1,52 @@
+%% title: 受管优化会话 · 启动 → 轮次 → 收尾
+%% source: src/inferrsi/harness/manager/_requests.py#L192, src/inferrsi/harness/manager/_session.py#L104, src/inferrsi/harness/manager/_state.py#L3330
+sequenceDiagram
+    participant Agent
+    participant Apps
+    participant M as Manager
+    participant E as Executor
+    participant V as Evaluator
+
+    rect rgb(241, 247, 237)
+        Agent->>Apps: session start<br/>project / benchmark
+        Apps->>M: run_session<br/>StartProjectSession / StartBenchmarkSession<br/>装配任务源、assess_packaged、知识读取端口
+        Note over Apps,M: 模式来自 plan schema<br/>打包基准 · AB/BA · 顺序项目 · 服务实例
+        M-->>Apps: 持久化会话状态
+        Apps-->>Agent: 会话引用 · 可用轮次
+    end
+
+    rect rgb(236, 246, 245)
+        Agent->>Apps: session round<br/>候选 + 检查计划
+        Apps->>M: run_session(EvaluateSessionRound)
+        M->>E: 冻结候选、执行条件与预算
+        opt 项目检查 / 分阶段评测
+            E->>V: 阶段证据
+            V-->>E: 检查结果 · 继续 / 退出
+        end
+        E-->>M: 执行证据 · 清理结果
+        M->>V: assess_ordinary（项目规则 / 题包裁决）
+        V-->>M: 评测结果
+        M-->>Apps: 轮次结算 · 保留候选 · 剩余预算
+        Apps-->>Agent: 轮次状态与证据引用
+    end
+
+    opt 状态与诊断
+        Agent->>Apps: session status / diagnose
+        Apps->>M: SessionStatus / DiagnoseSession
+        M-->>Agent: 状态、证据与计算出的 next_action
+    end
+    opt 视模式、阶段与参数可用
+        Agent->>Apps: baseline / resume / refresh-references
+        Apps->>M: BaselineSession / ResumeSession / RefreshSessionReferences
+        Agent->>Apps: profile / screen-candidates
+        Apps->>M: ProfileSession / ScreenServiceCandidates
+        Agent->>Apps: knowledge-select / knowledge-read
+        Apps->>M: SelectSessionKnowledge / ReadSessionKnowledge
+    end
+    rect rgb(249, 245, 233)
+        Agent->>Apps: session final / recover
+        Apps->>M: run_session(FinalizeSession / RecoverSession)
+        Note over M,E: 收尾可触发独立复测<br/>恢复收集已有执行结果
+        M-->>Apps: 终态 / 恢复状态
+        Apps-->>Agent: 状态与记录引用
+    end

@@ -1,0 +1,46 @@
+%% title: 知识检索 · Find、固定 Read、外部与委派
+%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md
+sequenceDiagram
+    participant U as Agent / CLI
+    participant A as Apps
+    participant I as Manager / Indexer
+    participant K as Knowledge
+    participant X as 外部渠道 / 原生 Agent
+
+    U->>A: find QUERY --session DIR
+    A->>I: knowledge_operation(find)
+    I->>K: 查询并冻结排序
+    opt 已启用外部渠道
+        I->>X: 搜索
+        X-->>I: locator 等读取参数
+    end
+    I-->>U: 收据 + search_ref · 内置 ref / revision 或外部 read_args
+
+    alt Find 后固定读取
+        U->>A: read --session … --search-ref …（选中结果）
+        A->>I: 核验收据与选中结果
+        alt 内置条目
+            I->>K: read_resolved · 固定 ref + revision
+        else 外部结果
+            I->>X: 用返回的 read_args 读取 locator / 页
+        end
+        I-->>U: 内容与 Read 收据
+    else 直接读取已有内置引用
+        U->>A: read 引用 · 可显式钉 revision
+        A->>K: KnowledgeReader.read / resource
+        K-->>U: 条目或资源
+    end
+
+    opt 委派 Find
+        U->>A: find --delegate-indexer
+        A->>I: session indexer-ticket · 领取与核验
+        I-->>U: ticket · 由宿主创建原生子会话
+        X-->>I: 提交结果 · 校验归属与排序凭据
+        I-->>U: 由票据定位的固定 Find 结果
+    end
+
+    opt 上下文组装
+        U->>A: collect · 查询、筛选、大小上限
+        A->>K: KnowledgeReader.collect
+        K-->>A: 上下文草稿 · 可显式归档
+    end

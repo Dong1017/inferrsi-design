@@ -1,0 +1,51 @@
+%% title: 系统全景
+%% source: src/inferrsi/apps/api.py, src/inferrsi/harness/README.md, src/inferrsi/box/README.md, docs/guides/module-layout.md
+%% link: node apps -> modules-01-apps
+%% link: node benchmark -> modules-02-benchmark
+%% link: node Harness -> modules-03-harness
+%% link: node knowledge -> modules-04-knowledge
+%% link: node Box box_ctrl box_lab box_endpoint -> modules-05-box
+%% link: node indexer -> components-01-indexer
+%% link: node analyzer -> components-02-analyzer
+%% link: node executor serving -> components-03-executor
+%% link: node evaluator -> components-04-evaluator
+%% link: node manager -> components-05-manager
+%% link: node records -> components-06-records
+%% link: node profiler -> components-07-profiler
+%% link: edge app_assess app_execute run_target save_record -> interfaces-01-evaluation
+%% link: edge app_session run_round stage_decision -> interfaces-02-session
+%% link: edge app_knowledge deliver_knowledge -> interfaces-03-knowledge
+%% link: edge read_trace -> interfaces-04-profiling
+%% link: edge box_channel -> interfaces-05-box-control
+%% link: edge box_search -> interfaces-06-box-search
+flowchart TB
+    caller("工程师 / Agent / 宿主"):::neutral --> apps("Apps · 入口与装配<br/>CLI / Python API · Workflows"):::control
+    apps app_knowledge@-->|"Find / Read / Collect"| knowledge("Knowledge · 知识与资源<br/>Catalog · 固定读取 · 版本"):::knowledge
+    apps app_execute@-->|execute_attempt| Harness
+    apps app_session@-->|run_session| Harness
+    apps app_assess@-->|"prepare / assess"| benchmark("Benchmark · 评测<br/>任务 · 冻结协议 · 离线裁决"):::decision
+
+    subgraph Harness["Harness · 优化会话与执行"]
+        direction LR
+        manager("Manager<br/>轮次 · 预算 · 恢复"):::control
+        manager deliver_knowledge@-->|知识交付| indexer("Indexer<br/>上下文 · 收据"):::knowledge
+        manager --> analyzer("Analyzer<br/>诊断核验"):::analysis
+        manager run_round@-->|轮次请求| executor("Executor<br/>运行 · 取证 · 清理"):::execution
+        executor stage_decision@<-->|"证据 · 决策"| evaluator("Evaluator<br/>阶段裁决"):::decision
+        executor save_record@-->|提交记录| records("Records / RunStore<br/>固定记录与产物"):::neutral
+        records read_trace@-->|固定 Trace| profiler("Profiler<br/>离线回放"):::analysis
+        executor --> serving("Serving / Box Search"):::execution
+    end
+
+    Harness run_target@-->|"Executor · 执行"| target("执行靶<br/>项目检查 · 题包 Worker · 推理设备"):::neutral
+    Harness box_search@-->|"Serving · 候选筛查"| Box
+
+    subgraph Box["Box · 靶侧运行时"]
+        direction LR
+        box_ctrl("Box<br/>身份 · 补丁控制"):::control --> box_lab("Lab<br/>进程生命周期 · 传输"):::neutral
+        box_lab box_channel@<-->|"JSON v1"| box_endpoint("Worker Endpoint<br/>补丁事务 · 执行见证"):::execution
+    end
+
+    benchmark ~~~ shared("共享技术层 · contracts / resources<br/>RunSpec · claim · 错误 · 资源引用"):::neutral
+    style Harness fill:#f1f7f6,stroke:#aac8c5
+    style Box fill:#f2f4f9,stroke:#a5aac8

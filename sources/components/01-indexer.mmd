@@ -1,0 +1,11 @@
+%% title: Indexer
+%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/indexer/refs.py, src/inferrsi/harness/indexer/ranking.py
+flowchart TB
+    manager("Manager<br/>会话请求与交付记录"):::control --> find("find.py<br/>准备查找与交付"):::knowledge
+    find --> ranking("ranking.py<br/>解析已冻结排序"):::analysis
+    find --> refs("refs.py<br/>查找引用与归属"):::neutral
+    refs --> read("read.py<br/>核验选中结果并绑定读取"):::knowledge
+    find <-->|"查询 · 固定结果"| channel("内置 Knowledge / 已启用外部渠道"):::knowledge
+    read <-->|"ref + revision 或 read_args"| channel
+    find --> ledger("Manager<br/>留存 Find / Read 收据"):::control
+    read --> ledger

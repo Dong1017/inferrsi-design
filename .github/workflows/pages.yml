@@ -24,12 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Verify diagram sources
+        run: node scripts/refresh-design-atlas.cjs --check
+
       - name: Refresh community data
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir _site
-          cp index.html _site/
+          cp index.html interfaces.html problems.html _site/
           node scripts/refresh-community.mjs _site/community.html
 
       - name: Save refreshed data to main

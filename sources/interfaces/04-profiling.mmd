@@ -1,0 +1,25 @@
+%% title: 剖析证据 · 采集 → 归档 → 离线回放
+%% source: src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L362
+sequenceDiagram
+    participant U as CLI / 会话
+    participant C as 服务采集
+    participant R as Records
+    participant P as 离线回放
+
+    rect rgb(236, 246, 245)
+        U->>C: 按冻结计划采集<br/>服务内嵌采集 / session profile
+        C->>R: retain_profile(root, source, receipt)
+        R-->>C: 固定 ProfileReceipt 与 Trace 摘要
+    end
+
+    rect rgb(241, 247, 237)
+        U->>P: profile summarize / compare<br/>capture-id / 配对清单
+        P->>R: 读取并核验回执与原始 Trace
+        R-->>P: 已验证字节 · 记录的 decoder_version
+        alt summarize
+            P->>P: replay_profile · 解码固定 Trace
+        else compare
+            P->>P: compare_manifest · 对齐配对阶段
+        end
+        P-->>U: 覆盖范围 · 热点 / 配对结果
+    end

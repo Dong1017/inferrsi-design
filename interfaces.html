@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>InferRSI · 接口契约</title>
+  <style>
+    :root { color-scheme: light; --paper:#fbfcf7; --ground:#edf2ea; --ink:#172f2a; --line:#cedbd1; --green:#244c41; --muted:#50685e; font:15px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; }
+    *,*::before,*::after { box-sizing:border-box; }
+    body { margin:0; background:var(--ground); color:var(--ink); }
+    main,.masthead-inner { width:min(calc(100% - 36px),1160px); margin-inline:auto; }
+    main { padding-block:24px 36px; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-size:clamp(1.65rem,4vw,2.25rem); line-height:1.2; letter-spacing:-.025em; }
+    h2 { font-size:1.22rem; margin-bottom:8px; }
+    h3 { font-size:1.04rem; }
+    a { color:var(--green); text-underline-offset:3px; }
+    :focus-visible { outline:2px solid #286887; outline-offset:3px; }
+    .masthead { background:var(--paper); border-bottom:1px solid var(--line); }
+    .masthead-inner,.intro { display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; }
+    .masthead-inner { padding-block:19px; }
+    .brand { font-size:1.22rem; font-weight:750; line-height:1; letter-spacing:-.02em; text-decoration:none; }
+    nav,.chart-links,.jump-links { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+    nav a,.chart-links a { border:1px solid var(--line); border-radius:8px; padding:5px 10px; text-decoration:none; background:var(--paper); font-size:.88rem; }
+    nav a:hover,.chart-links a:hover { background:#e7efe7; border-color:#abc3b5; }
+    nav [aria-current] { background:#e4efe4; font-weight:700; }
+    .baseline,.note,.sources { color:var(--muted); font-size:.87rem; }
+    .intro { justify-content:flex-start; align-items:baseline; margin-bottom:12px; }
+    .jump-links { margin-bottom:12px; gap:4px 14px; }
+    .panel,.issue { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:13px 15px; min-width:0; }
+    main > section + section { margin-top:18px; }
+    section,.issue { scroll-margin-top:12px; }
+    [id]:target { border-color:#65937e; box-shadow:0 0 0 2px #65937e35; }
+    .panel p + *, .panel .table-scroll + p, .panel .chart-links + p, .issue p + p { margin-top:7px; }
+    .table-scroll { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; text-align:left; }
+    th,td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+    thead th { background:#edf4ea; }
+    tbody tr:last-child > * { border-bottom:0; }
+    table.wide { min-width:540px; }
+    code { background:#eef2eb; padding:0 3px; border-radius:3px; overflow-wrap:anywhere; }
+    .status { margin-left:auto; font-size:.8rem; color:var(--muted); }
+    .issue-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .issue header { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px; margin-bottom:5px; }
+    .top-link { margin-top:16px; text-align:right; font-size:.86rem; }
+    @media(max-width:650px) {
+      main,.masthead-inner { width:calc(100% - 24px); }
+      main { padding-top:13px; }
+      .masthead-inner { gap:10px; padding-block:13px; }
+      .issue-grid { grid-template-columns:minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./index.html">InferRSI</a>
+      <nav aria-label="站点导航">
+        <a href="./">架构全景</a>
+        <a href="./interfaces.html" aria-current="page">接口契约</a>
+        <a href="./problems.html">评审问题</a>
+        <a href="./community.html">社区进展</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>接口契约</h1>
+      <p class="baseline">实现基线 <a href="https://github.com/InferMatrixLab/InferRSI/commit/792b1701ad78e59b6b6ad21025da6461b5289247"><code>792b1701</code></a> · <time datetime="2026-12-11">2026-12-11</time></p>
+    </div>
+    <div class="jump-links">
+      <a href="#ports">公开端口</a><a href="#evaluation">评测返回</a><a href="#session">会话</a><a href="#knowledge">知识</a><a href="#box">Box</a><a href="#results">退出码</a><a href="#errors">错误</a><a href="#cli">CLI</a>
+    </div>
+    <section id="flows" class="panel" aria-labelledby="flows-title">
+      <h2 id="flows-title">接口时序</h2>
+      <div class="chart-links">
+        <a href="./index.html#interfaces-01-evaluation">单次评测</a> <a href="./index.html#interfaces-02-session">优化会话</a> <a href="./index.html#interfaces-03-knowledge">知识检索</a> <a href="./index.html#interfaces-04-profiling">剖析证据</a> <a href="./index.html#interfaces-05-box-control">Box 控制面</a> <a href="./index.html#interfaces-06-box-search">Box 候选筛查</a>
+      </div>
+    </section>
+    <section id="ports" class="panel" aria-labelledby="ports-title">
+      <h2 id="ports-title">公开端口与交接物</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="所有者、端口与交接">
+          <table class="wide">
+            <thead><tr><th scope="col">归属</th><th scope="col">实际端口</th><th scope="col">交接物</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Apps</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/api.py"><code>apps.api.prepare / execute / assess</code></a></td><td>装配注入端口，归档并返回 <code>AppsResultV1</code>。</td></tr>
+              <tr><th scope="row">Benchmark</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/benchmark/preparation.py"><code>PreparationService.prepare</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/benchmark/assessment.py"><code>benchmark.assessment.assess</code></a></td><td>冻结协议与资源引用。用固定证据及 <code>artifacts</code> 离线裁决。</td></tr>
+              <tr><th scope="row">Harness</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/records/_run_store.py#L476"><code>allocate_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/executor/_execution.py#L1134"><code>execute_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/records/_run_store.py#L698"><code>RunStoreReader.from_mount / read</code></a></td><td>尝试 ID、执行与清理事实、按版本固定的记录和产物。执行可注入 <code>artifact_reader</code> 与 <code>evidence_capture</code>。</td></tr>
+              <tr><th scope="row">Apps 实现 · Harness 注入</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/handoff/candidate_provider.py"><code>CandidateProvider.plan_generation / collect_candidate</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/api.py"><code>EvaluationPort.execution_for / assess</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/handoff/context_provider.py"><code>ContextProvider.collect</code></a></td><td>生成上下文、候选与评测反馈。<code>DeliveredContextDraft</code> 是进程内值。</td></tr>
+              <tr><th scope="row">Knowledge</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/knowledge/atomic/knowledge_operations.py#L652"><code>KnowledgeReader.read / read_resolved / collect / resource</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/knowledge/atomic/knowledge_store.py#L43"><code>KnowledgeStore.create / update / history</code></a></td><td>固定条目、资源与上下文。更新按修订做 CAS。</td></tr>
+              <tr><th scope="row">Box</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/control.py"><code>Box</code> · <code>Lab.start / cleanup / exchange</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/endpoint.py"><code>Endpoint.handle</code></a></td><td>进程生命周期、身份绑定、JSON v1 请求与补丁 / 见证回执。</td></tr>
+            </tbody>
+          </table>
+        </div>
+    </section>
+    <section id="evaluation" class="panel" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">单次评测 · D006 返回契约</h2>
+      <p>Apps 固定准备物和执行请求。Harness 提交记录。Apps 核对主 claim 与 scope 后，将证据交给 Benchmark 离线裁决。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="D006 的十三种返回">
+          <table class="wide">
+            <thead><tr><th scope="col">输入或现场</th><th scope="col">公开结果</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">schema / 路径无效，尝试未注册</th><td><code>InvalidExecutionSpec</code> · 退出 2。未启动，未生成记录。</td></tr>
+              <tr><th scope="row">首次合法请求注册失败</th><td><code>ExecutionPersistenceError</code> · <code>started=false</code>，<code>partial_record=null</code>。</td></tr>
+              <tr><th scope="row">同 request_id，不同 digest</th><td><code>RequestConflict</code> · 保留原请求。</td></tr>
+              <tr><th scope="row">同请求已有 finished 记录</th><td>返回原版本的固定记录。</td></tr>
+              <tr><th scope="row">同请求，工作锁仍有效</th><td><code>AttemptInProgress(attempt_id, latest_record_ref)</code>。</td></tr>
+              <tr><th scope="row">未终态且锁可接管、锁状态未知，或已需恢复</th><td><code>RecoveryRequired</code>。</td></tr>
+              <tr><th scope="row">预算、资源或能力拒绝</th><td>提交 <code>not_started</code> 与原因 · 退出 3。</td></tr>
+              <tr><th scope="row">候选实际字节的身份校验失败</th><td>启动前提交 <code>not_started</code>，记录 <code>IdentityMismatch</code>。</td></tr>
+              <tr><th scope="row">执行结束，清理未知</th><td>固定记录为 <code>phase=recovery_required</code>。</td></tr>
+              <tr><th scope="row">启动后提交失败</th><td><code>ExecutionPersistenceError</code> · <code>started=true</code>，保留 <code>partial_record</code> 与 <code>retained_refs</code>。</td></tr>
+              <tr><th scope="row">prepared / record / attempt / operation / scope 顶层不匹配</th><td>拒绝交接，未生成评测结果或 <code>AssessmentRef</code>。</td></tr>
+              <tr><th scope="row">组合中的个别成员损坏、越界或缺失</th><td>标为 <code>invalid</code> / <code>missing</code>，由 Benchmark 按冻结规则判定。</td></tr>
+              <tr><th scope="row">Benchmark 已裁决，归档失败</th><td>返回裁决和 <code>ArchivePersistenceError</code>，未生成新 <code>AssessmentRef</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="sources"><a href="./index.html#interfaces-01-evaluation">评测时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/contracts/current-design.md#L75">D006</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/workflows/evaluation.py#L316">主 claim 核验</a></p>
+    </section>
+    <section id="session" class="panel" aria-labelledby="session-title">
+      <h2 id="session-title">会话类型与动作</h2>
+      <p>四种模式共用 <code>start / status / diagnose / round / final / recover</code>。调用还受当前阶段、状态与参数约束。<code>next_action</code> 从当前状态计算。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="会话模式与可用动作">
+          <table class="wide">
+            <thead><tr><th scope="col">模式</th><th scope="col">plan / state</th><th scope="col">通用动作之外的入口</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">打包基准</th><td>2 / 1</td><td><code>knowledge-select</code> · 配置外部渠道后可用 <code>knowledge-read</code></td></tr>
+              <tr><th scope="row">项目 AB/BA</th><td>2 / 1</td><td>同上</td></tr>
+              <tr><th scope="row">顺序项目 + reference guard</th><td>4 / 3</td><td><code>baseline / resume / refresh-references</code> · 配置外部渠道后可用 <code>knowledge-read</code></td></tr>
+              <tr><th scope="row">服务实例</th><td>5 或历史 3 / 2</td><td><code>baseline / resume / refresh-references / profile / screen-candidates</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="note"><code>recover</code> 对账未决执行。<code>resume</code> 检查清理、引用与原因。服务停滞策略可以进入 <code>paused</code>。AB/BA 与服务实例允许显式启用的失败后续跑，服务实例还可在 PASS 后追加阶段。</p>
+      <p class="sources"><a href="./index.html#views-01-session-states">会话状态图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/manager/_session.py#L354">模式分发</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/manager/_requests.py#L192">14 种公开请求</a></p>
+    </section>
+    <section id="knowledge" class="panel" aria-labelledby="knowledge-title">
+      <h2 id="knowledge-title">知识检索与交付</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="知识读取路径">
+          <table class="wide">
+            <thead><tr><th scope="col">路径</th><th scope="col">绑定与输出</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">会话 Find → 固定 Read</th><td>用 <code>search_ref</code> 选择内置 <code>ref + revision</code>，校验归属后交付并留收据。</td></tr>
+              <tr><th scope="row">直接读取内置引用</th><td>走 <code>KnowledgeReader.read</code> / <code>resource</code>。已有修订时可钉版本。</td></tr>
+              <tr><th scope="row">已启用的外部渠道</th><td>用 Find 返回的 <code>read_args</code> 绑定渠道、locator 与可选页码。</td></tr>
+              <tr><th scope="row">委派 Find</th><td><code>find --delegate-indexer</code> → <code>session indexer-ticket</code> → 原生执行 → 凭票据核验查找结果。</td></tr>
+              <tr><th scope="row">Collect</th><td>按查询、条件与上限组装上下文。<code>collect --archive DIR --capture-id ID</code> 可显式归档。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="sources"><a href="./index.html#interfaces-03-knowledge">知识时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/indexer/read.py">固定读取</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/guides/knowledge/external-channels.md">外部渠道</a></p>
+    </section>
+    <section id="box" class="panel" aria-labelledby="box-title">
+      <h2 id="box-title">Box · 控制面与运行边界</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Box 控制面">
+          <table class="wide">
+            <thead><tr><th scope="col">边界</th><th scope="col">规则</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">身份</th><td><code>operation_id</code> 绑定重试，<code>expected</code> 绑定实例与激活。Endpoint 校验后提交补丁事务。</td></tr>
+              <tr><th scope="row">操作</th><td><code>source / install / check / uninstall / reset / accept_evidence / close</code>。<code>check(workload, payload, **options)</code> 触发见证采集，<code>accept_evidence</code> 核验当前激活。</td></tr>
+              <tr><th scope="row">异常</th><td>回执无法核验时进入 <code>in_doubt</code>，隔离并清理。Box 调用方可显式请求 <code>reset(&quot;respawn&quot;)</code>。Harness 筛查复用调用 <code>reset(&quot;state&quot;)</code>，异常走清理退出。</td></tr>
+              <tr><th scope="row">筛查</th><td><code>ManagedBoxSearch</code> / <code>NativeVllmBoxSearch</code> 输出 <code>search_only</code> 证据，正式轮次独立确认。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="sources"><a href="./index.html#modules-05-box">Box 模块图</a> · <a href="./index.html#interfaces-05-box-control">控制面时序</a> · <a href="./index.html#interfaces-06-box-search">筛查时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/control.py">控制面实现</a></p>
+    </section>
+    <section id="results" class="panel" aria-labelledby="results-title">
+      <h2 id="results-title">AppsResultV1 与退出码</h2>
+      <p class="note">15 个必填键。执行或裁决相关字段按操作填充，空值保留。执行记录的 <code>process_outcome</code> 与 Apps 的 <code>outcome</code> 各自描述本层结果。</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="AppsResultV1 退出码">
+          <table>
+            <thead><tr><th scope="col">退出码</th><th scope="col">outcome</th><th scope="col">条件</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td><code>success</code></td><td>准备成功、执行正常完成或裁决 PASS。</td></tr>
+              <tr><th scope="row">2</th><td><code>error</code></td><td>请求、读侧身份、交接或其他普通错误。</td></tr>
+              <tr><th scope="row">3</th><td><code>not_started</code></td><td>已记录的准入拒绝或执行前身份校验失败。</td></tr>
+              <tr><th scope="row">4</th><td><code>in_progress</code></td><td><code>AttemptInProgress</code>。</td></tr>
+              <tr><th scope="row">5</th><td><code>recovery_required</code></td><td><code>RecoveryRequired</code> 或记录要求恢复。</td></tr>
+              <tr><th scope="row">6</th><td><code>persistence_error</code></td><td><code>ExecutionPersistenceError</code> / <code>ArchivePersistenceError</code>。</td></tr>
+              <tr><th scope="row">7</th><td><code>execution_failed</code></td><td>执行错误、超时、取消或靶进程退出非 0。</td></tr>
+              <tr><th scope="row">8</th><td><code>fail</code></td><td>裁决 FAIL。</td></tr>
+              <tr><th scope="row">9</th><td><code>inconclusive</code></td><td>裁决 INCONCLUSIVE。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/storage/result.py">结果键、优先级与退出码</a></p>
+    </section>
+    <section id="errors" class="panel" aria-labelledby="errors-title">
+      <h2 id="errors-title">公开错误</h2>
+      <p><code>PublicError.to_json()</code> 有 9 个键，包含阶段、启动事实、最近记录、部分执行事实与保留引用。Benchmark 的准备和裁决错误通过同形数据交给 Apps。</p>
+      <p>四个覆盖码对应退出 4、5 和 6。<code>IdentityMismatch</code> 在执行前转成已提交的 <code>not_started</code>（3），读取或交接拒绝仍为 2。</p>
+      <details>
+        <summary>19 个 PUBLIC_ERROR_CODES</summary>
+        <p><code>InvalidRequest</code>、<code>InvalidExecutionSpec</code>、<code>UnsupportedOperation</code>、<code>UnsupportedSchema</code>、<code>UnsupportedRuleVersion</code>、<code>IdentityMismatch</code>、<code>RevisionConflict</code>、<code>RequestConflict</code>、<code>AttemptInProgress</code>、<code>RecoveryRequired</code>、<code>ExecutionPersistenceError</code>、<code>ArchivePersistenceError</code>、<code>NoCommittedRecord</code>、<code>RecordNotFound</code>、<code>RecordIntegrityError</code>、<code>ArtifactUnavailable</code>、<code>ArtifactIntegrityError</code>、<code>UnsafeArtifactPath</code>、<code>AssessorError</code></p>
+      </details>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/contracts/_harness_errors.py">公开错误实现</a> · <a href="./problems.html#p2">文档与实现差异</a></p>
+    </section>
+    <section id="cli" class="panel" aria-labelledby="cli-title">
+      <h2 id="cli-title">按用途找 CLI</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="CLI 入口">
+          <table class="wide">
+            <thead><tr><th scope="col">用途</th><th scope="col">常用入口</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">评测与会话</th><td><code>evaluate prepare / execute / assess</code> · <code>session</code> · <code>benchmarks session</code></td></tr>
+              <tr><th scope="row">知识</th><td><code>find</code> · <code>read</code> · <code>collect</code> · <code>resource</code> · <code>context</code> · <code>skills</code> · <code>knowledge</code> · <code>catalog-select</code></td></tr>
+              <tr><th scope="row">证据与报告</th><td><code>evidence</code> · <code>profile summarize / compare</code> · <code>report</code> · <code>trace</code> · <code>export</code> · <code>dashboard</code></td></tr>
+              <tr><th scope="row">视频质量</th><td><code>video-quality prepare / run / assess / replay</code></td></tr>
+              <tr><th scope="row">宿主与搜索</th><td><code>agents</code> · <code>search engine / status / export</code> · <code>doctor</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="note">实现基线共 29 个可用顶层命令。历史 <code>campaign</code> 入口退出 2。<code>benchmarks session</code> 提供 <code>knowledge-read</code>，其动作范围小于顶层 <code>session</code>。</p>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/cli/arguments.py">CLI 参数</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/guides/apps-evaluate-cli.md">评测 CLI 契约</a></p>
+    </section>
+    <p class="top-link"><a href="#top">回到顶部 ↑</a></p>
+  </main>
+</body>
+</html>

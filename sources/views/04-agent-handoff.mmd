@@ -1,0 +1,19 @@
+%% title: 原生 Agent 交接
+%% source: docs/guides/native-agent-sessions.md, src/inferrsi/harness/manager/_agent_sessions.py, src/inferrsi/apps/delivery/__init__.py#L182
+sequenceDiagram
+    participant P as 父 Agent
+    participant A as Agent job 记录
+    participant N as 原生宿主
+    participant C as 子 Agent
+    P->>A: 准备显式请求、领取 dispatch
+    P->>N: 使用原生会话创建工具
+    N->>C: 开启原生会话
+    N-->>P: 返回原生会话 ID
+    P->>A: 绑定原生会话 ID
+    Note over A,C: 交接截止时间与优化预算独立
+    C->>C: 执行完整优化流程
+    P->>N: 观察子会话结果
+    P->>A: 记录进展与结果引用
+    opt 报告交付
+        P->>A: 从会话记录导出 · 可关联 agent_job
+    end

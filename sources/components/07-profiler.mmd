@@ -1,0 +1,7 @@
+%% title: Profiler
+%% source: docs/guides/profiler.md, src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11
+flowchart TB
+    plan("冻结剖析计划<br/>工作负载 · 采集窗口"):::neutral --> capture("采集 Trace<br/>HTTP · script · wrap"):::execution
+    capture --> receipt("ProfileReceipt<br/>绑定运行与 Trace 摘要"):::control
+    receipt --> replay("profile summarize / compare<br/>校验证据 · 离线解码"):::analysis
+    replay --> diagnosis("阶段覆盖 · 热点 · 诊断证据"):::decision

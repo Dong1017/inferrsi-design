@@ -1,0 +1,11 @@
+%% title: Apps
+%% source: src/inferrsi/apps/api.py, docs/guides/apps.md, docs/guides/module-layout.md
+flowchart TB
+    cli("CLI"):::neutral --> apps("Apps 工作流<br/>核对输入 · 绑定端口"):::control
+    api("Python API"):::neutral --> apps
+    apps --> benchmark("Benchmark<br/>准备 / 评测"):::decision
+    apps --> harness("Harness<br/>执行 / 恢复"):::execution
+    apps --> knowledge("Knowledge<br/>Find / Read"):::knowledge
+    benchmark --> output("Apps 发布<br/>结果与证据"):::neutral
+    harness --> output
+    knowledge --> output

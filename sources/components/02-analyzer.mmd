@@ -1,0 +1,6 @@
+%% title: Analyzer
+%% source: src/inferrsi/harness/analyzer/__init__.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L362
+flowchart TB
+    agent("Agent<br/>报告瓶颈"):::neutral --> analyzer("Analyzer<br/>校验诊断输入"):::analysis
+    measurements("测量摘要<br/>可附 Profile"):::execution --> analyzer
+    analyzer --> manager("Manager<br/>绑定诊断 ID 与条件纪元"):::control

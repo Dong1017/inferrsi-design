@@ -1,0 +1,11 @@
+%% title: Harness
+%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/executor/serving/box_search.py, src/inferrsi/harness/manager/_session.py
+flowchart TB
+    apps("Apps / 会话请求"):::neutral --> manager("Manager<br/>轮次 · 预算 · 恢复"):::control
+    manager --> indexer("Indexer<br/>知识交付"):::knowledge
+    manager --> executor("Executor<br/>执行与取证"):::execution
+    manager --> analyzer("Analyzer<br/>诊断校验"):::analysis
+    executor --> serving("Serving / Box Search<br/>服务阶段与候选筛查"):::execution
+    serving --> box("Box · 独立靶侧运行时"):::neutral
+    executor --> records("RunStore<br/>固定证据"):::neutral
+    executor <-->|证据 · 阶段决策| evaluator("Evaluator<br/>评测与裁决"):::decision

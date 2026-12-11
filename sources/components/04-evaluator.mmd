@@ -1,0 +1,7 @@
+%% title: Evaluator
+%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/evaluator/__init__.py
+flowchart TB
+    evidence("样本 · 阶段回执"):::execution --> evaluate("Evaluator"):::decision
+    rules("冻结规则<br/>项目检查 / 题包裁决"):::neutral --> evaluate
+    evaluate --> stage("下一阶段"):::execution
+    evaluate --> verdict("PASS / FAIL<br/>INCONCLUSIVE"):::decision

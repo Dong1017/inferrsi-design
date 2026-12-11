@@ -1,0 +1,43 @@
+%% title: Harness → Box · 候选筛查
+%% source: src/inferrsi/harness/executor/serving/box_search.py#L2238, docs/guides/service-reuse-campaigns.md, src/inferrsi/harness/manager/_service_search.py
+sequenceDiagram
+    participant U as CLI / Python
+    participant M as Manager
+    participant E as Executor
+    participant B as Box Search / Box
+    participant S as 推理服务
+    participant V as Evaluator
+
+    rect rgb(236, 246, 245)
+        U->>M: session screen-candidates
+        M->>E: execute_service_search · 冻结筛查计划
+        E->>B: ManagedBoxSearch / NativeVllmBoxSearch · 设备租约
+        B->>S: 启动受管父版本
+        S-->>B: Ready · 已加载源版本
+    end
+
+    loop 每个获准热补丁候选
+        E->>B: 安装候选
+        B-->>E: 安装回执 · 候选激活
+        E->>B: begin_stage · 开启请求窗口
+        E->>S: 客户端运行筛查请求
+        S-->>E: 测量与请求结果
+        E->>B: finish_stage · 用服务端账本验证 box_requests
+        E->>V: 已核验的阶段证据
+        V-->>E: 筛查裁决
+        alt 回执与绑定可核验
+            E->>B: uninstall · reset("state")
+            B-->>E: 父版本绑定已恢复
+        else in_doubt / 清理未确认
+            E->>B: 隔离并收尾
+            B-->>E: 保留问题与清理事实 · 停止复用
+        end
+    end
+
+    rect rgb(249, 245, 233)
+        E->>B: 结束批次并核验清理
+        B-->>E: 清理回执
+        E-->>M: 筛查结果 · search_only
+        M-->>U: 筛查记录
+        Note over U,E: 选中候选进入独立正式轮次确认
+    end

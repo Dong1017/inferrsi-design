@@ -1,0 +1,8 @@
+%% title: Executor
+%% source: src/inferrsi/harness/executor/_execution.py#L1134, src/inferrsi/harness/executor/local_process.py, src/inferrsi/harness/executor/serving/box_search.py
+flowchart TB
+    frozen("冻结候选 · 执行请求"):::neutral --> run("受监督执行<br/>项目步骤 / 题包协议"):::execution
+    run --> evidence("采集测量与证据"):::execution
+    run --> cleanup("清理进程与服务"):::execution
+    evidence --> record("RunStore<br/>固定记录与产物"):::neutral
+    cleanup --> record

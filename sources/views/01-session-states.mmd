@@ -1,0 +1,14 @@
+%% title: 会话状态与恢复
+%% source: src/inferrsi/harness/manager/_state.py#L3330, src/inferrsi/harness/manager/_sequential_project.py#L869, src/inferrsi/harness/manager/_session.py#L354
+flowchart TB
+    start("start"):::neutral --> need("needs_baseline"):::decision
+    start -->|"基准已可用"| active("active"):::control
+    need -->|"baseline / 引用满足"| active
+    active -->|"引用、执行或清理门阻塞"| blocked("blocked"):::decision
+    blocked -->|"recover 对账；resume 按模式校验"| resume{"清理、引用与原因满足"}:::decision
+    resume -->|"满足"| active
+    resume -->|"仍未解决"| blocked
+    active -->|"服务停滞策略"| paused("paused"):::neutral
+    paused -->|"有效恢复"| active
+    active -->|"final / 明确结束搜索"| complete("completed<br/>可含失败或 terminal_inconclusive"):::execution
+    complete -.->|"满足显式续跑或追加阶段条件"| active

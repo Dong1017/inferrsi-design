@@ -1,0 +1,9 @@
+%% title: Manager
+%% source: src/inferrsi/harness/manager/__init__.py, src/inferrsi/harness/manager/_requests.py, src/inferrsi/harness/manager/_session.py
+flowchart TB
+    plan("准入 · 冻结计划"):::neutral --> manager("Manager<br/>登记轮次与预算"):::control
+    manager --> run("执行 · 评测"):::execution
+    run --> retain("留存回执 · 择优"):::control
+    retain -.->|Agent 编辑候选| manager
+    retain --> final("独立复测"):::decision
+    manager --> recovery("待处理工作 · 恢复"):::neutral

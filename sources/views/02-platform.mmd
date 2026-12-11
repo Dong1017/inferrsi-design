@@ -1,0 +1,11 @@
+%% title: 设备探测与运行资格
+%% source: src/inferrsi/apps/host/platforms/__init__.py#L91, src/inferrsi/apps/host/platforms/cuda.py#L54, src/inferrsi/apps/host/platforms/ascend.py#L652, src/inferrsi/apps/host/platforms/mlx.py#L24
+flowchart TB
+    host("Apps / Host"):::control --> probe("设备与工具探测"):::neutral
+    probe --> cpu("CPU<br/>冒烟与契约"):::neutral
+    probe --> rocm("ROCm<br/>工具事实"):::neutral
+    probe --> mlx("MLX<br/>macOS ARM64"):::neutral
+    probe --> cuda("CUDA<br/>设备可见性"):::execution
+    probe --> ascend("Ascend<br/>设备可见性"):::execution
+    cuda --> c_qual("qualify_devices<br/>型号与占用检查"):::decision
+    ascend --> a_qual("qualify_devices<br/>健康、进程与拓扑"):::decision

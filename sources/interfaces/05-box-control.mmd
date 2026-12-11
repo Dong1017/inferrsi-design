@@ -1,0 +1,63 @@
+%% title: Box 接口 · 安装 → 核验 → 撤销
+%% source: src/inferrsi/box/control.py#L111, src/inferrsi/box/endpoint.py, src/inferrsi/box/protocol.py
+sequenceDiagram
+    participant U as Python 调用方
+    participant B as Box
+    participant L as Lab
+    participant E as Worker Endpoint
+
+    rect rgb(236, 246, 245)
+        U->>B: Box(lab)
+        B->>L: start(deadline)
+        L->>E: 从固定父版本启动 Worker
+        E-->>L: 启动身份
+        L-->>B: 已绑定的实例与激活
+    end
+
+    rect rgb(241, 247, 237)
+        Note over B,E: JSON v1 · operation_id 绑定重试 · expected 绑定实例和激活
+        U->>B: source(module)
+        B->>L: exchange
+        L->>E: source
+        E-->>L: 有效源码哈希 · 当前绑定
+        L-->>B: source 回执
+        B-->>U: 核验后的源状态
+        U->>B: install(PatchSpec)
+        B->>L: exchange
+        L->>E: install
+        E->>E: 验证基线并提交补丁
+        E-->>L: 安装回执 · 新激活
+        L-->>B: 安装回执
+        B-->>U: 核验后的安装结果
+        U->>B: check(workload, payload)
+        B->>L: exchange
+        L->>E: 执行请求并采集见证
+        E-->>L: 输出 · 目标命中
+        L-->>B: check 回执
+        B-->>U: check 结果
+        U->>B: accept_evidence(receipt)
+        B-->>U: 是否为当前激活的有效证据
+    end
+
+    alt 正常撤销
+        U->>B: uninstall(patch_id)
+        B->>L: exchange
+        L->>E: 撤销所选补丁及其后续补丁
+        E-->>L: 撤销回执 · 新激活
+        L-->>B: 撤销回执
+        B-->>U: 核验后的撤销结果
+        U->>B: reset("state") · 可选
+        B->>L: exchange · 清理声明状态
+        L-->>B: 状态清理回执 · 保留补丁
+    else 命令结果无法核验
+        B-->>U: in_doubt · 暂停接收常规命令
+        Note over U,B: 调用方隔离并处理该实例 · Harness 搜索走清理退出
+        U->>B: 显式 reset("respawn") · Box 独立能力
+        B->>L: cleanup(deadline)
+        L-->>B: 核验旧进程域已清空
+        B->>L: start(deadline)
+        L->>E: 重启固定父版本
+        E-->>L: 新实例与激活身份
+        L-->>B: 新身份
+        B-->>U: 核验成功后恢复操作
+    end

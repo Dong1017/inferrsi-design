@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>InferRSI · 评审问题</title>
+  <style>
+    :root { color-scheme: light; --paper:#fbfcf7; --ground:#edf2ea; --ink:#172f2a; --line:#cedbd1; --green:#244c41; --muted:#50685e; font:15px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; }
+    *,*::before,*::after { box-sizing:border-box; }
+    body { margin:0; background:var(--ground); color:var(--ink); }
+    main,.masthead-inner { width:min(calc(100% - 36px),1160px); margin-inline:auto; }
+    main { padding-block:24px 36px; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-size:clamp(1.65rem,4vw,2.25rem); line-height:1.2; letter-spacing:-.025em; }
+    h2 { font-size:1.22rem; margin-bottom:8px; }
+    h3 { font-size:1.04rem; }
+    a { color:var(--green); text-underline-offset:3px; }
+    :focus-visible { outline:2px solid #286887; outline-offset:3px; }
+    .masthead { background:var(--paper); border-bottom:1px solid var(--line); }
+    .masthead-inner,.intro { display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; }
+    .masthead-inner { padding-block:19px; }
+    .brand { font-size:1.22rem; font-weight:750; line-height:1; letter-spacing:-.02em; text-decoration:none; }
+    nav,.chart-links,.jump-links { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+    nav a,.chart-links a { border:1px solid var(--line); border-radius:8px; padding:5px 10px; text-decoration:none; background:var(--paper); font-size:.88rem; }
+    nav a:hover,.chart-links a:hover { background:#e7efe7; border-color:#abc3b5; }
+    nav [aria-current] { background:#e4efe4; font-weight:700; }
+    .baseline,.note,.sources { color:var(--muted); font-size:.87rem; }
+    .intro { justify-content:flex-start; align-items:baseline; margin-bottom:12px; }
+    .jump-links { margin-bottom:12px; gap:4px 14px; }
+    .panel,.issue { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:13px 15px; min-width:0; }
+    main > section + section { margin-top:18px; }
+    section,.issue { scroll-margin-top:12px; }
+    [id]:target { border-color:#65937e; box-shadow:0 0 0 2px #65937e35; }
+    .panel p + *, .panel .table-scroll + p, .panel .chart-links + p, .issue p + p { margin-top:7px; }
+    .table-scroll { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; text-align:left; }
+    th,td { border-bottom:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+    thead th { background:#edf4ea; }
+    tbody tr:last-child > * { border-bottom:0; }
+    table.wide { min-width:540px; }
+    code { background:#eef2eb; padding:0 3px; border-radius:3px; overflow-wrap:anywhere; }
+    .status { margin-left:auto; font-size:.8rem; color:var(--muted); }
+    .issue-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .issue header { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 10px; margin-bottom:5px; }
+    .top-link { margin-top:16px; text-align:right; font-size:.86rem; }
+    @media(max-width:650px) {
+      main,.masthead-inner { width:calc(100% - 24px); }
+      main { padding-top:13px; }
+      .masthead-inner { gap:10px; padding-block:13px; }
+      .issue-grid { grid-template-columns:minmax(0,1fr); }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./index.html">InferRSI</a>
+      <nav aria-label="站点导航">
+        <a href="./">架构全景</a>
+        <a href="./interfaces.html">接口契约</a>
+        <a href="./problems.html" aria-current="page">评审问题</a>
+        <a href="./community.html">社区进展</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>评审问题</h1>
+      <p class="baseline">实现基线 <a href="https://github.com/InferMatrixLab/InferRSI/commit/792b1701ad78e59b6b6ad21025da6461b5289247"><code>792b1701</code></a> · <time datetime="2026-12-11">2026-12-11</time></p>
+    </div>
+    <section aria-label="评审问题台账" class="issue-grid">
+      <article class="issue" id="p1">
+        <header><h3>P1 · Box 的模块归属</h3><span class="status">待上游处理</span></header>
+        <p>Box 已在运行链路中使用。上游模块布局与导入门禁缺少对应的 Box 规则。</p>
+        <p>补全靶侧运行时的模块边界，明确 Harness → Box 的允许范围。</p>
+        <p class="sources"><a href="./index.html#modules-05-box">本站 Box 图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/guides/module-layout.md">上游模块布局</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/tests/repository/test_module_boundaries.py">导入门禁</a></p>
+      </article>
+      <article class="issue" id="p2">
+        <header><h3>P2 · 文档契约与当前实现</h3><span class="status">待上游处理</span></header>
+        <p>D012 的 RunStore 描述仍停在早期方案。当前实现包含 SQLite v1 固定记录。</p>
+        <p>同步决策状态、归档方式及端口签名，并用契约检查覆盖这类变化。</p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/contracts/current-design.md">决策记录</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/records/_run_store.py">实际 RunStore</a></p>
+      </article>
+      <article class="issue" id="p3">
+        <header><h3>P3 · 共享错误层漏项</h3><span class="status">待上游处理</span></header>
+        <p>D001 的共享叶清单遗漏 <code>contracts._harness_errors</code>，导入门禁已经包含该文件。</p>
+        <p>补齐清单，或评审迁移后再同步导入门禁。</p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/contracts/current-design.md">D001</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/contracts/_harness_errors.py">共享错误类型</a></p>
+      </article>
+      <article class="issue" id="p4">
+        <header><h3>P4 · 会话接口的模式差异</h3><span class="status">待评审</span></header>
+        <p>14 个公开请求跨四种会话模式，动作条件随模式与状态变化。</p>
+        <p>本站已列动作矩阵。评审按模式组织请求处理，并验证新增模式对 Manager 主循环的影响。</p>
+        <p class="sources"><a href="./interfaces.html#session">会话矩阵</a></p>
+      </article>
+      <article class="issue" id="p5">
+        <header><h3>P5 · 知识读取的凭据一致性</h3><span class="status">待评审</span></header>
+        <p>内置、外部与委派路径使用不同读取绑定和收据。</p>
+        <p>本站已列各条路径。评审共享票据中的来源、版本、许可范围与回执结构。</p>
+        <p class="sources"><a href="./interfaces.html#knowledge">知识检索契约</a></p>
+      </article>
+      <article class="issue" id="p6">
+        <header><h3>P6 · 平台与进程边界</h3><span class="status">已补图 · 待验证</span></header>
+        <p>本站补齐探测、资格、进程域与隔离说明。</p>
+        <p>继续验证 Windows 上的常驻 Box Supervisor。</p>
+        <p class="sources"><a href="./index.html#views-02-platform">设备视图</a> · <a href="./index.html#process-domains">进程域</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/executor/serving/box_resident.py">Supervisor 实现</a></p>
+      </article>
+      <article class="issue" id="p7">
+        <header><h3>P7 · 图源、版本与更新</h3><span class="status">本站已处理</span></header>
+        <p>站点仓库维护每张图的原稿，图卡显示源码基线与实现依据。</p>
+        <p>发布流程校验生成内容与图源一致。</p>
+        <p class="sources"><a href="https://github.com/Dong1017/inferrsi-design#维护图集">维护说明</a></p>
+      </article>
+      <article class="issue" id="p8">
+        <header><h3>P8 · Indexer 的实现引用</h3><span class="status">本站已处理</span></header>
+        <p>Indexer 图已指向拆分后的 <code>find.py</code>、<code>read.py</code>、<code>refs.py</code>、<code>ranking.py</code>。</p>
+        <p>图卡链接到实现基线中的对应文件。</p>
+        <p class="sources"><a href="./index.html#components-01-indexer">Indexer 设计图</a></p>
+      </article>
+    </section>
+    <section class="panel" id="contract-drift" aria-labelledby="drift-title">
+      <h2 id="drift-title">待同步的接口契约</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="接口文档和实现边界">
+          <table class="wide">
+            <thead><tr><th scope="col">上游文档条目</th><th scope="col">当前实现</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">claim_keys / validate_request_key</th><td>Apps 从协议的 <code>claim_definitions</code> 派生主 claim。</td></tr>
+              <tr><th scope="row">to_summary</th><td><code>apps/storage/result.py</code> 构造 <code>AppsResultV1</code>。</td></tr>
+              <tr><th scope="row">Harness execute 签名</th><td>实现还接收 <code>artifact_reader</code> 与 <code>evidence_capture</code>。</td></tr>
+              <tr><th scope="row">D008 的目标文件名</th><td>实际执行入口位于 <code>harness/executor/_execution.py</code>，评测入口在 <code>benchmark/preparation.py</code> 与 <code>benchmark/assessment.py</code>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/contracts/current-design.md">契约记录</a> · <a href="./interfaces.html#ports">实际端口</a></p>
+    </section>
+    <p class="top-link"><a href="#top">回到顶部 ↑</a></p>
+  </main>
+</body>
+</html>

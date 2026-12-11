@@ -1,0 +1,13 @@
+%% title: Box · 靶侧运行时
+%% source: src/inferrsi/box/control.py, src/inferrsi/box/endpoint.py, src/inferrsi/box/kernel/witness.py#L119, src/inferrsi/harness/executor/serving/box_resident.py
+%% link: node box -> interfaces-05-box-control
+%% link: node harness -> interfaces-06-box-search
+flowchart TB
+    caller("Python 调用方"):::neutral -->|"source / install / check<br/>uninstall / reset"| box("Box<br/>绑定实例与激活 · 核验回执"):::control
+    harness("Harness Executor / Serving<br/>候选筛查 · 获准轮次"):::control -.->|"Box Search"| box
+    box <-->|"Lab.exchange"| lab("Lab<br/>固定父版本 · 启动 · 清理"):::neutral
+    lab <-->|"JSON v1 · 命令与回执"| endpoint("Worker Endpoint<br/>有效源码与代码对象校验"):::execution
+    endpoint --> journal("TransactionLog<br/>安装 · 回滚 · 撤销"):::decision
+    endpoint --> witness("WitnessWindow / observe<br/>请求结果 · 目标命中"):::analysis
+    adapter("vLLM-Ascend / vLLM-Omni<br/>可选原生适配"):::neutral -.-> lab
+    supervisor("可选常驻 Supervisor<br/>独立进程 · AF_UNIX"):::neutral -.->|"设备租约与热父进程"| lab
