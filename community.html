@@ -92,6 +92,28 @@
       .metric { padding-inline: 10px; }
       .plot { height: 113px; }
     }
+    .contributor-panel { overflow: hidden; }
+    .contributor-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 10px 13px; gap: 6px 14px; border-bottom: 1px solid var(--rule); }
+    .contributor-summary dt { color: var(--muted); font-size: .78rem; }
+    .contributor-summary dd { color: var(--green); font-size: 1.38rem; font-weight: 720; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .contributor-table-wrap { overflow-x: auto; }
+    .contributor-table { width: 100%; min-width: 370px; border-collapse: collapse; font-size: .84rem; }
+    .contributor-table th, .contributor-table td { padding: 6px 13px; text-align: right; }
+    .contributor-table :is(th, td):first-child { text-align: left; overflow-wrap: anywhere; }
+    .contributor-table th { color: var(--muted); white-space: nowrap; font-size: .76rem; background: #f3f7f1; }
+    .contributor-table th button { padding: 2px 0; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+    .contributor-table th[aria-sort="descending"] button { color: var(--green); }
+    .contributor-table th[aria-sort="descending"] button::after { content: " ↓"; }
+    .contributor-table td { border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+    .contributor-table a { font-weight: 600; text-decoration: none; }
+    .contributor-table a:hover { text-decoration: underline; }
+    .account-type { margin-left: 6px; color: var(--muted); font-size: .68rem; }
+    .contributor-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding: 7px 13px; border-top: 1px solid var(--rule); }
+    .contributor-actions button { border: 0; color: var(--green); font: inherit; font-size: .8rem; font-weight: 650; background: none; padding: 2px 0; cursor: pointer; text-align: left; }
+    @media (max-width: 520px) {
+      .contributor-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .contributor-table th, .contributor-table td { padding-inline: 7px; }
+    }
     @media print {
       :root { --ground: #fff; }
       nav { display: none; }
@@ -118,12 +140,37 @@
       <div class="section-heading"><h2 id="bot-title">常驻 Bot</h2><p class="caption">12/04–12/10 · GitHub 账号活动</p></div>
       <div class="bot-grid" id="bots"></div>
     </section>
+    <section aria-labelledby="contributor-title">
+      <div class="section-heading">
+        <h2 id="contributor-title">其他贡献账号</h2>
+        <p class="caption" id="contributor-period"></p>
+      </div>
+      <div class="panel contributor-panel">
+        <dl class="contributor-summary" id="contributor-summary"></dl>
+        <div class="contributor-table-wrap">
+          <table class="contributor-table" aria-label="其他账号贡献明细">
+            <thead><tr>
+              <th scope="col">GitHub 账号</th>
+              <th scope="col"><button type="button" data-metric="0">新建 Issue</button></th>
+              <th scope="col"><button type="button" data-metric="1">新建 PR</button></th>
+              <th scope="col" aria-sort="descending"><button type="button" data-metric="2">合入 PR</button></th>
+              <th scope="col"><button type="button" data-metric="3">提交 Review</button></th>
+            </tr></thead>
+            <tbody id="contributor-rows"></tbody>
+          </table>
+        </div>
+        <div class="contributor-actions">
+          <button type="button" id="contributor-toggle" aria-controls="contributor-rows" aria-expanded="false"></button>
+          <p class="caption" id="contributor-note">Review 按实际提交次数统计。</p>
+        </div>
+      </div>
+    </section>
     <footer class="footnote">
       <p>Issue 完成按 GitHub completed 计。评审时长取最近更新的 50 个已合入 PR，Bot 区按账号汇总公开贡献。</p>
       <p><a href="https://github.com/InferMatrixLab/InferRSI">InferRSI 仓库</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1067">Bot 参与记录</a></p>
     </footer>
   </main>
-  <script id="community-data" type="application/json">{"period":"2026/11/27–12/10 · 最近 14 个完整日","daily":[{"label":"11/27","counts":[13,7,50,47]},{"label":"11/28","counts":[4,4,38,23]},{"label":"11/29","counts":[0,1,17,22]},{"label":"11/30","counts":[19,9,28,15]},{"label":"12/01","counts":[9,8,20,26]},{"label":"12/02","counts":[12,9,16,18]},{"label":"12/03","counts":[39,18,45,31]},{"label":"12/04","counts":[32,10,26,23]},{"label":"12/05","counts":[2,1,8,13]},{"label":"12/06","counts":[9,3,11,9]},{"label":"12/07","counts":[22,21,30,37]},{"label":"12/08","counts":[31,11,22,23]},{"label":"12/09","counts":[18,31,46,30]},{"label":"12/10","counts":[37,24,39,33]}],"totals":[247,157,396,350],"bots":[{"id":"Dong1017","issues":37,"prs":44,"merged":41,"reviews":174},{"id":"zengchuang-hw","issues":9,"prs":13,"merged":10,"reviews":166},{"id":"amy-why-3459","issues":6,"prs":8,"merged":7,"reviews":136},{"id":"Bounty-hunter","issues":0,"prs":3,"merged":2,"reviews":149},{"id":"david6666666","issues":1,"prs":1,"merged":1,"reviews":85}],"timing":{"firstReview":0.07500000000000001,"merge":2.881111111111111,"pending":8,"note":"已合入样本的中位时长 · 首评 50 / 合入 50 个","mergeCount":50,"firstReviewCount":50,"measuredAt":"2026-12-11T01:53:40.288Z"}}</script>
+  <script id="community-data" type="application/json">{"period":"2026/11/27–12/10 · 最近 14 个完整日","daily":[{"label":"11/27","counts":[13,7,50,47]},{"label":"11/28","counts":[4,4,38,23]},{"label":"11/29","counts":[0,1,17,22]},{"label":"11/30","counts":[19,9,28,15]},{"label":"12/01","counts":[9,8,20,26]},{"label":"12/02","counts":[12,9,16,18]},{"label":"12/03","counts":[39,18,45,31]},{"label":"12/04","counts":[32,10,26,23]},{"label":"12/05","counts":[2,1,8,13]},{"label":"12/06","counts":[9,3,11,9]},{"label":"12/07","counts":[22,21,30,37]},{"label":"12/08","counts":[31,11,22,23]},{"label":"12/09","counts":[18,31,46,30]},{"label":"12/10","counts":[37,24,39,33]}],"totals":[247,157,396,350],"bots":[{"id":"Dong1017","issues":37,"prs":44,"merged":41,"reviews":174},{"id":"zengchuang-hw","issues":9,"prs":13,"merged":10,"reviews":166},{"id":"amy-why-3459","issues":6,"prs":8,"merged":7,"reviews":136},{"id":"Bounty-hunter","issues":0,"prs":3,"merged":2,"reviews":149},{"id":"david6666666","issues":1,"prs":1,"merged":1,"reviews":85}],"timing":{"firstReview":0.07500000000000001,"merge":2.881111111111111,"pending":8,"note":"已合入样本的中位时长 · 首评 50 / 合入 50 个","mergeCount":50,"firstReviewCount":50,"measuredAt":"2026-12-11T01:53:40.288Z"},"other":{"accounts":[{"id":"jiangkuaixue123","type":"User","counts":[38,46,40,23]},{"id":"bjf-frz","type":"User","counts":[3,0,0,3]},{"id":"haoruilee","type":"User","counts":[20,26,18,0]},{"id":"Liuchenbing-2026","type":"User","counts":[39,27,24,0]},{"id":"psv666","type":"User","counts":[1,0,0,0]},{"id":"lirx-pd","type":"User","counts":[14,21,18,0]},{"id":"yenuo26","type":"User","counts":[6,2,1,0]},{"id":"JingjingWu6","type":"User","counts":[1,2,3,0]},{"id":"NumberWan","type":"User","counts":[2,4,1,0]},{"id":"fake0fan","type":"User","counts":[7,13,11,0]},{"id":"qescccczmr","type":"User","counts":[4,9,7,0]},{"id":"Inference1","type":"User","counts":[9,18,18,0]},{"id":"BLANKETusers","type":"User","counts":[3,2,0,0]},{"id":"zichaowen8-prog","type":"User","counts":[2,0,0,0]},{"id":"natureofnature","type":"User","counts":[1,2,1,0]},{"id":"cuihangbin","type":"User","counts":[1,1,0,0]},{"id":"SamitHuang","type":"User","counts":[2,1,0,0]},{"id":"congw729","type":"User","counts":[1,1,1,0]},{"id":"Yuanming-Wang","type":"User","counts":[1,1,0,0]},{"id":"wangqiankun13","type":"User","counts":[1,0,0,0]},{"id":"jasonchen505","type":"User","counts":[1,1,0,0]},{"id":"ikkoc","type":"User","counts":[2,2,2,0]},{"id":"barkly1te","type":"User","counts":[2,0,0,0]},{"id":"jiaran-king","type":"User","counts":[0,1,2,0]},{"id":"Kelvin-Al","type":"User","counts":[0,0,1,0]},{"id":"Gaohan123","type":"User","counts":[0,0,0,1]},{"id":"Xiaotangyuan-xty","type":"User","counts":[0,1,1,0]},{"id":"chatgpt-codex-connector","type":"Bot","counts":[0,0,0,1]},{"id":"Besproma","type":"User","counts":[0,1,0,0]},{"id":"Zlatanwic","type":"User","counts":[0,1,1,0]},{"id":"ruikelei","type":"User","counts":[0,2,2,0]},{"id":"cassieliang6709","type":"User","counts":[0,1,1,0]}],"totals":[161,186,153,28],"unattributed":[0,0,0,0],"period":"11/27–12/10"}}</script>
   <script>
     const report = JSON.parse(document.getElementById('community-data').textContent);
     const repository = 'https://github.com/InferMatrixLab/InferRSI';
@@ -232,6 +279,81 @@
       '</strong><span>Review 贡献</span></p><p class="caption">新建 ' + bot.issues + ' Issue · ' +
       bot.prs + ' PR · 合入 ' + bot.merged + ' PR</p></article>'
     ).join('');
+
+    const other = report.other;
+    const previewCount = 6;
+    const tableRows = document.getElementById('contributor-rows');
+    const toggle = document.getElementById('contributor-toggle');
+    const sortButtons = [...document.querySelectorAll('.contributor-table button[data-metric]')];
+    const contributorSummary = document.getElementById('contributor-summary');
+    let shownMetric = 2;
+    let showAll = false;
+    document.getElementById('contributor-period').textContent = other.period + ' · 五个常驻 Bot 所挂账号以外';
+    const labels = ['活跃账号', '新建 Issue', '新建 PR', '合入 PR', '提交 Review'];
+    for (const [index, value] of [other.accounts.length, ...other.totals].entries()) {
+      const summaryItem = document.createElement('div');
+      const label = document.createElement('dt');
+      const number = document.createElement('dd');
+      label.textContent = labels[index];
+      number.textContent = format(value);
+      summaryItem.append(label, number);
+      contributorSummary.append(summaryItem);
+    }
+    const unattributedTotal = other.unattributed.reduce((sum, count) => sum + count, 0);
+    if (unattributedTotal > 0) {
+      document.getElementById('contributor-note').textContent += ' 另有 ' + unattributedTotal + ' 条记录的账号无法识别。';
+    }
+
+    function renderContributors() {
+      const ranked = [...other.accounts].sort((a, b) =>
+        b.counts[shownMetric] - a.counts[shownMetric] || a.id.localeCompare(b.id, 'en', { sensitivity: 'base' })
+      );
+      const visible = showAll ? ranked : ranked.slice(0, previewCount);
+      const rows = visible.map(account => {
+        const row = document.createElement('tr');
+        const name = document.createElement('td');
+        if (account.type === 'Bot') {
+          name.textContent = account.id;
+          const type = document.createElement('span');
+          type.className = 'account-type';
+          type.textContent = 'GitHub Bot';
+          name.append(type);
+        } else {
+          const link = document.createElement('a');
+          link.href = 'https://github.com/' + encodeURIComponent(account.id);
+          link.textContent = account.id;
+          name.append(link);
+        }
+        row.append(name);
+        for (const count of account.counts) {
+          const cell = document.createElement('td');
+          cell.textContent = format(count);
+          row.append(cell);
+        }
+        return row;
+      });
+      tableRows.replaceChildren(...rows);
+      toggle.hidden = ranked.length <= previewCount;
+      toggle.setAttribute('aria-expanded', String(showAll));
+      toggle.textContent = showAll ? '收起明细' : '查看全部 ' + ranked.length + ' 个账号';
+      for (const button of sortButtons) {
+        const heading = button.closest('th');
+        if (Number(button.dataset.metric) === shownMetric) heading.setAttribute('aria-sort', 'descending');
+        else heading.removeAttribute('aria-sort');
+      }
+    }
+    for (const button of sortButtons) {
+      button.addEventListener('click', () => {
+        shownMetric = Number(button.dataset.metric);
+        renderContributors();
+      });
+    }
+    toggle.addEventListener('click', () => {
+      showAll = !showAll;
+      renderContributors();
+    });
+    renderContributors();
+
   </script>
 </body>
 </html>
