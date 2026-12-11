@@ -157,6 +157,7 @@ async function collectReport(now) {
   }));
   const byDate = new Map(window.labels.map((date, index) => [date, daily[index]]));
   const accounts = new Map();
+  const botPRReviews = new Map(botLogins.map(login => [login.toLowerCase(), new Map()]));
   const unattributed = [0, 0, 0, 0];
   const mergeHours = [];
   const firstReviewHours = [];
@@ -172,6 +173,7 @@ async function collectReport(now) {
     const id = actor.login.toLowerCase();
     if (!accounts.has(id)) accounts.set(id, {id: actor.login, type: actor.__typename, counts: [0, 0, 0, 0]});
     accounts.get(id).counts[accountIndex]++;
+    return id;
   }
 
   for (const issue of issues) record(issue.author, issue.createdAt, 0, 0);
@@ -179,7 +181,20 @@ async function collectReport(now) {
     record(pr.author, pr.createdAt, 2, 1);
     if (pr.mergedAt) record(pr.author, pr.mergedAt, 3, 2);
     const reviews = await allReviews(pr);
-    for (const review of reviews) record(review.author, review.submittedAt, 4, 3);
+    for (const review of reviews) {
+      const login = record(review.author, review.submittedAt, 4, 3);
+      const byPR = botPRReviews.get(login);
+      if (!byPR) continue;
+
+      if (!byPR.has(pr.id)) byPR.set(pr.id, null);
+      if (review.state !== 'APPROVED' && review.state !== 'CHANGES_REQUESTED') continue;
+
+      const submittedAt = Date.parse(review.submittedAt);
+      const latestDecision = byPR.get(pr.id);
+      if (!latestDecision || submittedAt >= latestDecision.submittedAt) {
+        byPR.set(pr.id, {state: review.state, submittedAt});
+      }
+    }
 
     const mergedAt = Date.parse(pr.mergedAt);
     if (mergedAt >= window.start && mergedAt < window.end) {
@@ -203,9 +218,16 @@ async function collectReport(now) {
   }
 
   const bots = botLogins.map(id => {
-    const [issues, prs, merged, reviews] = accounts.get(id.toLowerCase())?.counts ?? [0, 0, 0, 0];
-    accounts.delete(id.toLowerCase());
-    return {id, issues, prs, merged, reviews};
+    const login = id.toLowerCase();
+    const [issues, prs, merged, reviews] = accounts.get(login)?.counts ?? [0, 0, 0, 0];
+    accounts.delete(login);
+    const decisions = [...botPRReviews.get(login).values()];
+    return {
+      id, issues, prs, merged, reviews,
+      reviewedPRs: decisions.length,
+      approvedPRs: decisions.filter(decision => decision?.state === 'APPROVED').length,
+      changesRequestedPRs: decisions.filter(decision => decision?.state === 'CHANGES_REQUESTED').length
+    };
   });
   const other = [...accounts.values()];
   const otherTotals = other.reduce((sum, account) => account.counts.map((count, index) => sum[index] + count), [0, 0, 0, 0]);
