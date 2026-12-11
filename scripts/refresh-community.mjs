@@ -157,7 +157,7 @@ async function collectReport(now) {
   }));
   const byDate = new Map(window.labels.map((date, index) => [date, daily[index]]));
   const accounts = new Map();
-  const botPRReviews = new Map(botLogins.map(login => [login.toLowerCase(), new Map()]));
+  const botReviewStats = new Map(botLogins.map(login => [login.toLowerCase(), {approvedReviews: 0, byPR: new Map()}]));
   const unattributed = [0, 0, 0, 0];
   const mergeHours = [];
   const firstReviewHours = [];
@@ -183,9 +183,11 @@ async function collectReport(now) {
     const reviews = await allReviews(pr);
     for (const review of reviews) {
       const login = record(review.author, review.submittedAt, 4, 3);
-      const byPR = botPRReviews.get(login);
-      if (!byPR) continue;
+      const stats = botReviewStats.get(login);
+      if (!stats) continue;
 
+      if (review.state === 'APPROVED') stats.approvedReviews++;
+      const {byPR} = stats;
       if (!byPR.has(pr.id)) byPR.set(pr.id, null);
       if (review.state !== 'APPROVED' && review.state !== 'CHANGES_REQUESTED') continue;
 
@@ -221,9 +223,10 @@ async function collectReport(now) {
     const login = id.toLowerCase();
     const [issues, prs, merged, reviews] = accounts.get(login)?.counts ?? [0, 0, 0, 0];
     accounts.delete(login);
-    const decisions = [...botPRReviews.get(login).values()];
+    const {approvedReviews, byPR} = botReviewStats.get(login);
+    const decisions = [...byPR.values()];
     return {
-      id, issues, prs, merged, reviews,
+      id, issues, prs, merged, reviews, approvedReviews,
       reviewedPRs: decisions.length,
       approvedPRs: decisions.filter(decision => decision?.state === 'APPROVED').length,
       changesRequestedPRs: decisions.filter(decision => decision?.state === 'CHANGES_REQUESTED').length
