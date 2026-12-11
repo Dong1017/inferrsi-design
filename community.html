@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>InferRSI · 社区进展</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ground: #edf2ea;
+      --paper: #fbfcf8;
+      --ink: #172f2a;
+      --muted: #50675d;
+      --border: #d1ddd2;
+      --green: #23664e;
+      --blue: #547da1;
+      --rule: #dfe7df;
+      font: 15px/1.5 "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--ground); color: var(--ink); }
+    a { color: var(--green); text-underline-offset: 3px; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    :focus-visible { outline: 2px solid #246495; outline-offset: 3px; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    header { background: var(--paper); border-bottom: 1px solid var(--border); }
+    .top, nav, .heading, .section-heading, figcaption, .legend { display: flex; align-items: center; }
+    .top { min-height: 55px; justify-content: space-between; gap: 18px; }
+    .brand { color: var(--ink); font-size: 1.07rem; font-weight: 750; text-decoration: none; }
+    nav { gap: 4px; }
+    nav a { color: var(--muted); padding: 6px 12px; text-decoration: none; border-radius: 6px; }
+    nav [aria-current] { background: #e4efe4; color: var(--green); font-weight: 700; }
+    main { padding: 25px 0 20px; }
+    .heading, .section-heading { justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+    .heading { align-items: baseline; margin-bottom: 13px; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.3rem); line-height: 1.2; letter-spacing: -.04em; }
+    h2 { font-size: 1.05rem; }
+    .period, .caption, .footnote { color: var(--muted); font-size: .83rem; }
+    .summary, .chart-grid, .bot-grid { display: grid; gap: 10px; }
+    .summary { grid-template-columns: repeat(4,minmax(0,1fr)); }
+    .chart-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .bot-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+    .panel { background: var(--paper); border: 1px solid var(--border); border-radius: 10px; }
+    .metric { padding: 10px 14px 11px; }
+    .metric h2 { font-size: .89rem; color: var(--muted); }
+    .metric dl { display: flex; gap: 16px; margin-top: 3px; }
+    .metric dl > div { min-width: 0; display: flex; flex-direction: column; }
+    .metric dt { order: 1; color: var(--muted); font-size: .77rem; }
+    .metric dd { font-size: clamp(1.28rem, 3vw, 1.75rem); font-weight: 720; line-height: 1.12; white-space: nowrap; }
+    .metric strong, .value { font-variant-numeric: tabular-nums; }
+    .accent { color: var(--green); }
+    .metric .caption { font-size: .7rem; margin-top: 4px; }
+    section { margin-top: 15px; }
+    .section-heading { margin-bottom: 7px; }
+    figure { padding: 10px 13px 8px; min-width: 0; }
+    figcaption { justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-weight: 700; }
+    .legend { color: var(--muted); gap: 12px; font-size: .75rem; font-weight: 450; }
+    .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: var(--blue); }
+    .legend span:last-child::before { background: var(--green); }
+    .chart { position: relative; margin-top: 10px; }
+    .plot { height: 123px; position: relative; margin-left: 25px; }
+    .gridlines { position: absolute; inset: 0; pointer-events: none; }
+    .tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); }
+    .tick span { position: absolute; left: -25px; top: -.62em; width: 20px; text-align: right; font-size: .68rem; color: var(--muted); }
+    .days { display: grid; grid-template-columns: repeat(var(--day-count), minmax(0,1fr)); height: 100%; }
+    .day { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 2px; background: transparent; border: 0; width: 100%; cursor: pointer; }
+    .day:hover, .day:focus-visible, .day[aria-pressed="true"] { background: #dce8de77; }
+    .bar { flex: 1 1 auto; max-width: 12px; border-radius: 2px 2px 0 0; background: var(--blue); }
+    .bar.finished { background: var(--green); }
+    .axis { position: absolute; bottom: -19px; color: var(--muted); font-size: .65rem; white-space: nowrap; }
+    .readout { display: block; margin: 22px 0 0 25px; font-size: .75rem; color: var(--muted); min-height: 1.35em; font-variant-numeric: tabular-nums; }
+    .bot { padding: 9px 12px 10px; }
+    .bot h3 { font-size: .86rem; overflow-wrap: anywhere; }
+    .bot h3 a { text-decoration: none; }
+    .bot h3 a:hover { text-decoration: underline; }
+    .review-count { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+    .review-count strong { font-size: 1.62rem; font-variant-numeric: tabular-nums; color: var(--green); line-height: 1.2; }
+    .review-count span, .bot .caption { font-size: .72rem; color: var(--muted); }
+    .bot .caption { margin-top: 3px; }
+    footer.footnote { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; padding: 11px 0 0; font-size: .75rem; }
+    @media (max-width: 900px) {
+      .bot-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .day:nth-child(even) .axis { visibility: hidden; }
+    }
+    @media (max-width: 660px) {
+      .wrap { width: calc(100% - 24px); }
+      main { padding-top: 17px; }
+      .summary, .bot-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .chart-grid { grid-template-columns: minmax(0,1fr); }
+      .metric dl { gap: 12px; }
+      .metric { padding-inline: 10px; }
+      .plot { height: 113px; }
+    }
+    @media print {
+      :root { --ground: #fff; }
+      nav { display: none; }
+      .wrap { width: 100%; }
+      .panel, .bar { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./">InferRSI</a>
+      <nav aria-label="站点导航"><a href="./">架构全景</a><a href="./community.html" aria-current="page">社区进展</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading"><h1>社区进展</h1><p class="period" id="period"></p></div>
+    <div class="summary" id="summary" aria-label="开发效率"></div>
+    <section aria-labelledby="daily-title">
+      <div class="section-heading"><h2 id="daily-title">每日新增与完成</h2></div>
+      <div class="chart-grid" id="charts"></div>
+    </section>
+    <section aria-labelledby="bot-title">
+      <div class="section-heading"><h2 id="bot-title">常驻 Bot</h2><p class="caption">12/04–12/10 · GitHub 账号活动</p></div>
+      <div class="bot-grid" id="bots"></div>
+    </section>
+    <footer class="footnote">
+      <p>Issue 完成按 GitHub completed 计。评审时长取最近更新的 50 个已合入 PR，Bot 区按账号汇总公开贡献。</p>
+      <p><a href="https://github.com/InferMatrixLab/InferRSI">InferRSI 仓库</a> · <a href="https://github.com/InferMatrixLab/InferRSI/issues/1067">Bot 参与记录</a></p>
+    </footer>
+  </main>
+  <script id="community-data" type="application/json">{"period":"2026/11/27–12/10 · 最近 14 个完整日","daily":[{"label":"11/27","counts":[13,7,50,47]},{"label":"11/28","counts":[4,4,38,23]},{"label":"11/29","counts":[0,1,17,22]},{"label":"11/30","counts":[19,9,28,15]},{"label":"12/01","counts":[9,8,20,26]},{"label":"12/02","counts":[12,9,16,18]},{"label":"12/03","counts":[39,18,45,31]},{"label":"12/04","counts":[32,10,26,23]},{"label":"12/05","counts":[2,1,8,13]},{"label":"12/06","counts":[9,3,11,9]},{"label":"12/07","counts":[22,21,30,37]},{"label":"12/08","counts":[31,11,22,23]},{"label":"12/09","counts":[18,31,46,30]},{"label":"12/10","counts":[37,24,39,33]}],"totals":[247,157,396,350],"bots":[{"id":"Dong1017","issues":37,"prs":44,"merged":41,"reviews":174},{"id":"zengchuang-hw","issues":9,"prs":13,"merged":10,"reviews":166},{"id":"amy-why-3459","issues":6,"prs":8,"merged":7,"reviews":136},{"id":"Bounty-hunter","issues":0,"prs":3,"merged":2,"reviews":149},{"id":"david6666666","issues":1,"prs":1,"merged":1,"reviews":85}],"timing":{"firstReview":0.07500000000000001,"merge":2.881111111111111,"pending":8,"note":"已合入样本的中位时长 · 首评 50 / 合入 50 个","mergeCount":50,"firstReviewCount":50,"measuredAt":"2026-12-11T01:53:40.288Z"}}</script>
+  <script>
+    const report = JSON.parse(document.getElementById('community-data').textContent);
+    const repository = 'https://github.com/InferMatrixLab/InferRSI';
+    document.getElementById('period').textContent = report.period + ' · 北京时间';
+    const totals = report.totals;
+    const format = value => Number.isFinite(value) ? value.toLocaleString('zh-CN') : '—';
+    const hours = value => Number.isFinite(value) ? value.toLocaleString('zh-CN', {maximumFractionDigits:1}) + ' h' : '—';
+    function metric(title, figures, caption = '') {
+      return '<article class="panel metric"><h2>' + title + '</h2><dl>' +
+        figures.map(([label, value], index) => '<div><dt>' + label + '</dt><dd' + (index === 1 ? ' class="accent"' : '') + '>' + value +
+          '</dd></div>').join('') + '</dl>' +
+        (caption ? '<p class="caption">' + caption + '</p>' : '') + '</article>';
+    }
+    const timing = report.timing;
+    const pending = timing.pending;
+    document.getElementById('summary').innerHTML = [
+      metric('Issue', [['新建', format(totals[0])], ['完成', format(totals[1])]]),
+      metric('Pull Request', [['新建', format(totals[2])], ['合入', format(totals[3])]]),
+      metric('从进入待审算起', [['首次 Review', hours(timing.firstReview)], ['合入', hours(timing.merge)]], timing.note),
+      metric('评审队列', [['待首次 Review', format(pending)]], '当前开放的非草稿 PR')
+    ].join('');
+
+    function drawChart(title, startKey, doneKey, doneLabel) {
+      const days = report.daily;
+      const figure = document.createElement('figure');
+      figure.className = 'panel';
+      const caption = document.createElement('figcaption');
+      caption.innerHTML = title + '<div class="legend"><span>新建</span><span>' + doneLabel + '</span></div>';
+      figure.append(caption);
+      if (!days.length) {
+        const text = document.createElement('p');
+        text.className = 'caption';
+        text.textContent = '区间汇总 · 新建 ' + totals[startKey] + ' / ' + doneLabel + ' ' + totals[doneKey];
+        figure.append(text);
+        return figure;
+      }
+
+      const maxValue = Math.max(...days.flatMap(day => [day.counts[startKey], day.counts[doneKey]]));
+      const step = maxValue <= 12 ? Math.max(1, Math.ceil(maxValue / 3)) : Math.ceil(maxValue / 15) * 5;
+      const plot = document.createElement('div');
+      plot.className = 'plot';
+      const axis = document.createElement('div');
+      axis.className = 'gridlines';
+      axis.setAttribute('aria-hidden', 'true');
+      for (let tick = 0; tick <= 3; tick++) {
+        const line = document.createElement('div');
+        line.className = 'tick';
+        line.style.bottom = tick * 100 / 3 + '%';
+        line.innerHTML = '<span>' + tick * step + '</span>';
+        axis.append(line);
+      }
+
+      const dayButtons = document.createElement('div');
+      dayButtons.className = 'days';
+      dayButtons.style.setProperty('--day-count', days.length);
+      const readout = document.createElement('output');
+      readout.className = 'readout';
+      let selected = days.length - 1;
+      function describe(day) {
+        return day.label + '  ·  新建 ' + day.counts[startKey] + '  ·  ' + doneLabel + ' ' + day.counts[doneKey];
+      }
+      for (const [index, day] of days.entries()) {
+        const button = document.createElement('button');
+        button.className = 'day';
+        button.type = 'button';
+        button.setAttribute('aria-label', describe(day));
+        button.setAttribute('aria-pressed', String(index === selected));
+        for (const [key, finished] of [[startKey, false], [doneKey, true]]) {
+          const bar = document.createElement('i');
+          bar.className = finished ? 'bar finished' : 'bar';
+          bar.style.height = day.counts[key] * 100 / (3 * step) + '%';
+          bar.setAttribute('aria-hidden', 'true');
+          button.append(bar);
+        }
+        const label = document.createElement('span');
+        label.className = 'axis';
+        label.textContent = day.label;
+        label.setAttribute('aria-hidden', 'true');
+        button.append(label);
+        button.addEventListener('pointerenter', () => { readout.value = describe(day); });
+        button.addEventListener('focus', () => { readout.value = describe(day); });
+        button.addEventListener('click', () => {
+          dayButtons.children[selected].setAttribute('aria-pressed', 'false');
+          selected = index;
+          button.setAttribute('aria-pressed', 'true');
+          readout.value = describe(day);
+        });
+        dayButtons.append(button);
+      }
+      dayButtons.addEventListener('pointerleave', () => { readout.value = describe(days[selected]); });
+      readout.value = describe(days[selected]);
+      plot.append(axis, dayButtons);
+      const chart = document.createElement('div');
+      chart.className = 'chart';
+      chart.append(plot, readout);
+      figure.append(chart);
+      return figure;
+    }
+    document.getElementById('charts').append(
+      drawChart('Issue', 0, 1, '完成'),
+      drawChart('Pull Request', 2, 3, '合入')
+    );
+    document.getElementById('bots').innerHTML = report.bots.map(bot =>
+      '<article class="panel bot"><h3><a href="' + repository + '/pulls?q=is%3Apr+reviewed-by%3A' + bot.id + '">' + bot.id +
+      '</a></h3><p class="review-count"><strong>' + format(bot.reviews) +
+      '</strong><span>Review 贡献</span></p><p class="caption">新建 ' + bot.issues + ' Issue · ' +
+      bot.prs + ' PR · 合入 ' + bot.merged + ' PR</p></article>'
+    ).join('');
+  </script>
+</body>
+</html>
