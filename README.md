@@ -12,7 +12,7 @@
 
 ## 维护 RSI 对照
 
-直接用浏览器打开 `rsi.html`。项目卡片、对照路径和实验方案均内嵌，站内图与说明可离线阅读，访问上游仓库和议题需要网络。用 `#knowledge`、`#lineage`、`#noise` 或 `#transfer` 分享对应问题。
+直接用浏览器打开 `rsi.html`。项目卡片、对照路径和实验方案均内嵌，站内图与说明可离线阅读，访问上游仓库和议题需要网络。14 个上游仓库均有专题入口。CO-RSI、GEAK、OpenEvolve、InfraRSI、RedRSI-Serve、FlashRSI 另有全景和关键时序。后两者分别使用 `#map-redrsi`、`#seq-redrsi`、`#map-flashrsi`、`#seq-flashrsi`，原有 `#redrsi`、`#flashrsi` 保留为专题图。用 `#knowledge`、`#lineage`、`#noise` 或 `#transfer` 分享对应问题。
 
 更新时按问题选一条上游执行路径，核验各节点的完整提交 SHA 与行号，记录研读日期、对应的 InferRSI 基线和不适用条件。先核对实现，再更新复现实验和 `problems.html` 的状态。CPU 反例与尚未执行的真机实验分开标记。变更后检查窄屏、直接访问锚点及返回导航。
 
