@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>架构决策 · InferRSI 还要自建什么？</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e3e;--sub:#48626c;--soft:#637981;--teal:#006e61;--mint:#def5ee;--line:#d8e5e5;--blue:#365f98;--amber:#945318;--paper:#f5f9f9;--ring:#0c8579}
+html{scroll-padding-top:83px}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.65 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}button{border:0;background:none}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}a,button,select,summary{touch-action:manipulation} :focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+h1,h2,h3,p,figure{margin:0} h1,h2,h3{letter-spacing:-.025em;line-height:1.3}
+.wrap{width:min(1220px,92%);margin:auto}
+header{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.row,.legend,.chipset,.subhead{display:flex;align-items:center}
+header .wrap{height:66px;gap:42px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:740;color:var(--ink);gap:7px}.brand:hover{text-decoration:none}.brand svg{width:43px;height:43px}
+nav{gap:6px}nav a,.goto{font-size:14px;padding:8px 15px;font-weight:550;color:var(--sub);border-radius:10px}
+nav a[aria-current],nav a:hover,.goto:hover{color:var(--teal);background:var(--mint);text-decoration:none}
+.goto{margin-left:auto}.hero{padding:32px 0 24px;display:flex;justify-content:space-between;gap:26px;align-items:center}
+h1{font-size:clamp(30px,3vw,40px);letter-spacing:-1.3px}.hero p{font-size:17px;color:var(--sub);margin-top:9px}
+.hero .row{gap:16px;flex-wrap:wrap}.tag{font-size:13px;background:#fff1d9;color:#855018;padding:4px 10px;font-weight:600;border-radius:7px;white-space:nowrap}
+.meta{font-size:13px;color:var(--soft);text-align:right;line-height:1.8;min-width:184px}
+.panel{background:white;border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.subhead{justify-content:space-between;gap:12px;padding:18px 24px 8px;flex-wrap:wrap}
+.chipset{gap:3px;border:1px solid #e0eaea;border-radius:12px;background:var(--paper);padding:4px}
+.chipset button{font-size:14px;line-height:1.38;font-weight:590;color:var(--sub);padding:8px 15px;border-radius:8px}
+.chipset button[aria-pressed=true]{background:#10695f;color:white}
+.legend{font-size:13px;gap:19px;color:var(--sub)}.legend span{display:flex;gap:7px;align-items:center}.line{width:23px;border-top:2px solid #5c7c87}.line.dot{border-top:2px dashed var(--teal)}
+#blueprint{display:block;width:100%;height:auto;padding:0 8px}
+#blueprint text{fill:var(--ink);font-family:inherit}#blueprint .note{font-size:14px;fill:var(--sub)}#blueprint .label{font-size:16px;font-weight:650}#blueprint .owner{font-size:20px;font-weight:720;letter-spacing:-.4px}#blueprint .proto{font-size:14px;fill:var(--blue);font-weight:600}#blueprint .green{fill:var(--teal)}#blueprint .white{fill:white}#blueprint .water{fill:#d5f5eb}
+#blueprint g[data-part]{transition:opacity .16s}#blueprint .dim{opacity:.31}
+figcaption{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(140px,auto) 1fr;gap:20px;align-items:baseline;padding:15px 25px 17px;color:var(--sub);background:#f6fbfa}
+figcaption b{font-size:16px;color:var(--teal)}
+.smallmap{display:none}.reading{display:flex;gap:24px;justify-content:space-between;font-size:13px;color:var(--sub);padding:12px 5px 0}
+section{margin-top:50px;scroll-margin-top:3px}h2{font-size:clamp(23px,2.2vw,30px)}.number{color:#187b70;font:600 15px/1.2 Consolas,monospace;letter-spacing:.08em;margin-bottom:9px}
+.lead{color:var(--sub);margin:9px 0 20px;max-width:85ch}.lab{display:grid;grid-template-columns:38% 1fr}.controls{padding:25px;background:#f2f8f7;border-right:1px solid var(--line)}
+h3{font-size:18px}.controls label{display:grid;grid-template-columns:5.6em 1fr;align-items:center;font-size:14px;gap:7px;margin-top:12px;font-weight:600}
+select{min-width:0;max-width:100%;padding:9px 8px;border:1px solid #cddedc;border-radius:9px;background:#fff;font-weight:400}
+.controls button{font-size:14px;margin-top:17px;padding:7px 12px;background:var(--mint);color:var(--teal);font-weight:620;border-radius:8px}
+.preset{display:flex;gap:7px;flex-wrap:wrap}.controls button:hover{background:#cfece3}
+.trace{padding:25px 29px;align-self:center}.trace svg{display:block;width:100%;max-width:635px;margin:0 auto 10px}
+.result{background:#fff5e8;border-radius:12px;padding:15px 19px;color:#844914}.result.ok{background:#e5f6f0;color:#076957}
+.result p{color:var(--sub);margin-top:5px;font-size:14px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;align-items:center;font-size:13px;color:var(--soft)}.checks b{font-weight:620;color:var(--teal)}.checks .stop{color:#995017}
+details{margin-top:14px;padding:13px 21px;background:#fff;border:1px solid var(--line);border-radius:13px;color:var(--sub);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}details p{margin-top:9px}
+.measure{display:grid;grid-template-columns:38% 1fr;overflow:hidden}.north{background:#144a49;color:white;padding:30px;display:flex;flex-direction:column;justify-content:center}
+.north h3{font-size:23px}.north p{color:#d0eae3;margin-top:15px;font-size:14px}.formula{font-size:16px;text-align:center;margin:16px 0 0;line-height:1.45;font-weight:600}.formula span{padding:9px 0;display:block}.formula span+span{border-top:1px solid #94bcb5}
+.experiment{padding:23px 28px}.experiment li{margin:7px 0 10px;color:var(--sub)}.experiment strong,td strong{color:var(--ink)}ol{padding-left:1.3em;margin:9px 0 0}li::marker{color:var(--teal);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.7}td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:16px 20px}th{background:#eaf3f2;font-size:14px;color:#36575d}td{color:var(--sub)}td:first-child{font-weight:660;color:var(--ink)}tr:last-child td{border:none}td small{font-size:13px;font-weight:500;display:block;margin-top:4px}td a{text-decoration:underline;text-underline-offset:3px}
+.decision{padding:18px 22px;border-left:4px solid var(--teal);margin:18px 0;background:#e8f4f0;color:#2a5854}
+.links{display:flex;flex-wrap:wrap;gap:6px 21px;margin:8px 0 14px}footer{margin:36px 0 40px;border-top:1px solid var(--line);padding-top:19px;font-size:13px;color:var(--sub)}footer a:hover{text-decoration:underline}
+@media(max-width:1000px){
+header .wrap{gap:19px}.goto{padding:5px 0}.wrap{width:94%}.lab{grid-template-columns:42% 1fr}.trace,.controls{padding:19px}.controls label{grid-template-columns:1fr;gap:2px}.hero p{font-size:15px}.subhead{padding:14px}.legend{gap:10px}.reading{display:block}.reading span{display:block}.hero .meta{min-width:164px}
+}
+@media(max-width:850px){
+#blueprint,.legend,.goto{display:none}.smallmap{display:grid;grid-template-columns:1fr 1fr;margin:6px 14px 16px;gap:8px}.smallmap>div{display:flex;flex-direction:column;font-size:14px;color:var(--sub);background:#f2f6fa;border-radius:11px;padding:13px}
+.smallmap b{color:var(--ink);margin-bottom:3px;font-size:15px}.smallmap .wide{grid-column:1/-1}.smallmap .runtime{background:#e1f4ef}.smallmap div.dim{opacity:.5}.hero{display:block;padding:22px 0 16px}.meta{margin-top:8px;text-align:left}.meta br{display:none}.meta a{margin-left:10px}
+figcaption{display:block;padding:13px 18px;font-size:14px}figcaption b{display:block;margin-bottom:4px}
+.lab,.measure{display:block}.controls{border:none}.controls label{grid-template-columns:7em 1fr}nav{margin-left:auto}nav a{padding:8px 10px}.hero .row{gap:8px}
+}
+@media(max-width:640px){
+.wrap{width:91%}nav{width:100%;gap:0;justify-content:space-around}header .wrap{height:auto;padding:4px 0 8px;flex-wrap:wrap;gap:0}.brand{font-size:19px}.brand svg{width:37px;height:37px}.goto{display:block;position:absolute;top:6px;right:5%;font-size:13px}nav a{padding:6px 13px;font-size:13px}
+html{scroll-padding-top:97px}.hero h1{font-size:26px}.hero .tag{font-size:12px;padding:3px 7px}.hero p{font-size:15px}.chipset{width:100%}.chipset button{font-size:13px;flex:1;padding:8px 3px}.smallmap{margin-top:0;gap:7px}.smallmap>div{padding:10px;font-size:13px}.smallmap b{font-size:14px}.reading{font-size:12px}
+section{margin-top:36px}.controls label{grid-template-columns:5.6em 1fr}.controls,.trace,.north,.experiment{padding:17px}.preset{gap:6px}.controls button{font-size:13px;padding:6px 9px}
+table,tbody,tr,td{display:block;width:100%}thead{display:none}td{padding:5px 17px;border:0}td:first-child{background:#edf5f4;padding:10px 17px;font-size:16px}td:last-child{padding-bottom:15px}td small{display:inline;margin-left:9px}td[data-h]::before{display:block;content:attr(data-h);font-weight:600;color:var(--teal);font-size:13px}
+}
+@media print{header,.reading,.preset,.chipset{display:none}html,body{background:#fff;color:#111}*{print-color-adjust:exact}#blueprint{display:block}#blueprint .dim{opacity:1}.smallmap{display:none}.panel,details,tr,section,.decision{break-inside:avoid}section{margin-top:22px}.hero{padding-top:0}.wrap{width:100%}.hero h1{font-size:25px}}
+
+:root{--pine:#125e55;--pale:#eff7f5}
+header{z-index:5}
+.hero{padding:31px 0 23px}
+.hero h1{font-size:clamp(29px,3vw,41px);font-weight:740}
+.hero .meta{min-width:182px}
+.hero p{max-width:870px;font-size:16px}
+.eyebrow{font-size:13px;font-weight:650;letter-spacing:.09em;color:var(--teal);margin-bottom:7px}
+h2{font-size:clamp(23px,2.15vw,29px)}
+.bluehead{padding:17px 22px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.bluehead h2{font-size:19px;line-height:1.35;letter-spacing:-.03em}
+.bluehead .chipset button{font-size:13px;white-space:nowrap;padding:7px 13px}
+.bluehead .chipset button:hover:not([aria-pressed=true]){background:var(--mint)}
+.layout90{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(280px,1fr);align-items:stretch}
+.mapside{padding:18px 24px 16px;position:relative}
+.mapkey{display:flex;gap:20px;font-size:13px;color:var(--sub);align-items:center;flex-wrap:wrap}
+.mapkey span{display:inline-flex;align-items:center;gap:7px}.mapkey i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.fixed{background:#214c56}.open{background:#dff4ed;border:1px solid #80c8b6}.change{background:#0f7969}
+.mapkey small{margin-left:auto;font-size:12px}
+.side90{background:#f3f8f8;border-left:1px solid var(--line);padding:25px 24px;display:flex;flex-direction:column;justify-content:center}
+.side90 h3{font-size:21px;line-height:1.42;margin:5px 0 8px}
+.krow{padding:12px 0;border-bottom:1px solid var(--line)}
+.krow:last-child{border:0;padding-bottom:0}
+.krow b{font-size:13px;color:var(--teal);display:block;margin-bottom:3px}
+.krow p{color:#355260;font-size:14px;line-height:1.65}
+#changeType{font-family:inherit;font-size:13px;color:var(--teal);font-weight:650}
+#board{display:block;width:100%;height:auto;margin:7px 0 0}
+#board text{font-family:inherit;font-weight:500;fill:#44636c;font-size:14px}
+#board .boxname{font-size:17px;fill:#103f43;font-weight:650}
+#board .unit{fill:#eaf7f2;stroke:#a7d8cd;stroke-width:1.25}
+#board .api{font-size:14px;fill:#097460;font-family:Consolas,monospace;font-weight:600}
+#board .own{font-size:18px;fill:#fff;font-weight:670}
+#board .what{font-size:14.5px;fill:#deefee}
+#board .spine{fill:#214c56}
+#board .on .unit{fill:#0f7969;stroke:#0f7969}
+#board .on .spine{fill:#0f7969}
+#board .on text{fill:white}
+#board .on .api{fill:#0a6f63}
+#board .on path.halo{stroke:#108574;stroke-width:2.6}
+#board .reviewBorder{fill:#edf3f6;stroke:#dae6eb}
+#board .on .reviewBorder{fill:#0f7969;stroke:#0f7969}
+#maplist{display:none}
+.caption90{display:flex;gap:21px;align-items:baseline;color:var(--sub);padding:14px 23px 15px;border-top:1px solid var(--line);font-size:14px}
+.caption90 b{white-space:nowrap;color:var(--teal)}
+.t90{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:19px 0 0}
+.t90 div{padding:0 21px;border-right:1px solid #cfdfde}.t90 div:first-child{padding-left:4px}.t90 div:last-child{border-right:none}
+.t90 b,.counts span{font-size:15px;display:block}
+.t90 p{font-size:14px;color:var(--sub);margin-top:3px}
+.sectionLabel{font-size:13px;color:#087060;letter-spacing:.07em;font-weight:640;margin-bottom:6px}
+.evidence{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:17px;background:#fff}
+.evidence>div{padding:24px}.evidence>div+div{border-left:1px solid var(--line)}
+.evidence h3{font-size:19px}.evidence p{font-size:14px;color:var(--sub);margin-top:9px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0 13px}
+.counts b{font:650 31px/1.26 "Segoe UI",sans-serif;color:#0a6d5d;display:block}
+.counts span{font-size:13px;color:var(--sub)}
+.rowbar{margin:11px 0;display:grid;grid-template-columns:1fr 1.2fr 22px;align-items:center;gap:8px;font-size:13px}
+.rail{height:8px;background:#e9f2f0;border-radius:3px;overflow:hidden}.rail>i{display:block;background:#388d80;height:100%;border-radius:3px}
+code{font: .95em/1.35 Consolas,monospace;color:#23536a;overflow-wrap:anywhere}
+.probe{margin:13px 0;border:1px solid var(--line);border-radius:12px}
+.probe>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 14px;align-items:center;font-size:14px}
+.probe>div+div{border-top:1px solid var(--line)}
+.probe>div:first-child{background:#f1f7f6;border-radius:12px 12px 0 0}
+.probe b{font-size:14px;color:var(--teal)}
+.probe .bad{color:var(--amber)}.details90 a{white-space:normal;overflow-wrap:anywhere}.details90>p{max-width:105ch}
+.note90{margin-top:12px;font-size:13px;color:var(--sub)}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 13px;border:1px solid #ccdedf;border-radius:14px;overflow:hidden;background:white}
+.lanes div{padding:17px 20px}.lanes div+div{border-left:1px solid var(--line)}
+.lanes b{display:block;font-size:16px;color:var(--pine)}
+.lanes p{font-size:14px;color:var(--sub);margin-top:4px}
+.key90{font-size:14px;background:var(--pine);color:white;padding:14px 19px;display:block;border-radius:11px}
+.window{display:grid;grid-template-columns:1fr 2fr 2fr;gap:8px;margin:20px 0 15px}
+.window>div{border-top:4px solid #77aca6;padding:10px 15px 10px 2px}.window>div:last-child{border-color:#176a60}
+.window b{font-size:16px}.window p{font-size:14px;color:var(--sub);margin-top:3px}
+#archive{margin-top:22px;padding:16px 22px}#archive summary{font-size:16px}#archive section{margin:26px 0}#archive .lead{margin-top:10px}
+#archive .lab,#archive .measure{font-size:15px}
+#archive .number{font-size:13px}
+#archive h2{font-size:22px}
+#archive .result h3{line-height:1.5}
+@media(max-width:1110px){
+.bluehead{flex-wrap:wrap}.mapside{padding:15px}.side90{padding:17px}.layout90{grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}.mapkey{gap:10px}.mapkey small{display:none}.hero h1{font-size:33px}.hero .meta{min-width:160px}.mapside{display:flex;flex-direction:column;justify-content:center}
+}
+@media(max-width:960px){
+.layout90{grid-template-columns:1fr}.mapside{padding:18px 6%}.side90{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px;border-left:0;border-top:1px solid var(--line)}#changeType,.side90 h3{grid-column:1/-1}
+.side90 h3{font-size:18px;margin-top:2px}.krow{padding:4px 0;border:0}.evidence{grid-template-columns:1fr}.evidence>div+div{border-left:0;border-top:1px solid var(--line)}.lanes{grid-template-columns:1fr 1fr}.lanes div:nth-child(3){border-left:0}.lanes div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:730px){
+header .wrap{gap:7px}.brand{font-size:18px}.hero h1{font-size:28px}.hero p{font-size:15px}
+nav a{font-size:13px;padding:7px 8px}.bluehead{padding:14px 15px 10px}.bluehead h2{font-size:18px}.bluehead .chipset{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+.bluehead .chipset button{padding:7px 3px}.mapkey{display:none}.mapside{padding:11px 14px}.side90{display:block}.krow{padding:5px 0}.krow b{margin-bottom:1px}.caption90{display:block;padding:12px 16px}.caption90 b{display:block}
+.t90,.window{grid-template-columns:1fr;gap:12px}.t90 div,.t90 div:first-child{padding:0 3px;border-right:0}.window>div{padding:9px 0 4px}
+#board{display:none}#maplist{display:grid;gap:6px}#maplist>div{border:1px solid #d9e9e6;border-radius:9px;padding:9px 12px;font-size:13px;color:var(--sub)}#maplist b{color:#204851;display:block;font-size:14px}#maplist .on{background:#e0f5ed;border-color:#87c8ba}#maplist .on b{color:var(--teal)}
+.evidence>div{padding:17px}.lanes{grid-template-columns:1fr}.lanes>div+div{border-left:none;border-top:1px solid var(--line)}.rowbar{grid-template-columns:1.2fr .75fr 20px;font-size:12px}.probe>div{font-size:13px;padding:9px}.probe b{font-size:12px}.counts{gap:9px}
+#archive{padding:13px}#archive .controls,#archive .trace{padding:11px}
+}
+@media(max-width:370px){.hero h1{font-size:24px}nav a{font-size:12px;padding:5px}.hero .tag{padding:3px 6px}.counts span{font-size:12px}.counts b{font-size:25px}.probe>div{display:block}.probe b{display:block}}
+@media print{#board{display:block}#maplist{display:none}.layout90{display:block}.side90{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.bluehead .chipset{display:none}.evidence,.lanes,.t90,.window{break-inside:avoid}}
+
+
+:root{--pine:#175b55}
+header{z-index:5}#top .hero p{max-width:52em}
+.delta3{box-shadow:0 6px 26px #1b585009}
+.base3,.legend3,.legend3 div,.pairtitle3,.gate3{display:flex;align-items:center}
+.base3{background:#f3f8f8;justify-content:space-between;gap:5px 15px;flex-wrap:wrap;padding:13px 23px;color:var(--sub);font-size:13px;border-bottom:1px solid var(--line)}
+.base3 b{color:var(--ink);font-size:14px;margin-right:4px}.base3 a{font-weight:600}
+.legend3{padding:15px 23px 13px;justify-content:space-between;gap:5px 15px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.legend3 div{color:var(--sub);font-weight:400;font-size:12px;gap:6px}
+.legend3 i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#e1f3ee;border:1px solid #49a393}
+.legend3 i+i{background:#fff;border-color:#c4d6d9;margin-left:10px}.legend3 div span{margin-left:10px}
+.graphs3,.tree3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.graphs3{padding:0 21px 19px}.pair3{border-radius:15px;background:#f5f8fa;padding:16px 18px 18px;border:1px solid #dfebee;--path:#7d97a3}
+.after3{background:#f0f9f5;border-color:#cde8e0;--path:#539a8e}
+.pairtitle3{gap:10px;margin:0 0 13px}.pairtitle3 h3{font-size:17px;line-height:1.42}
+.pairtitle3>span{background:#e3ebf1;color:#385674;font-size:12px;font-weight:670;white-space:nowrap;line-height:1.5;padding:4px 9px;border-radius:7px}
+.after3 .pairtitle3>span{background:#076e5e;color:white}
+.tree3{gap:14px}.track3{display:grid;grid-template-rows:1fr 36px 1fr}
+.unit3{text-align:center;padding:9px 6px;border-radius:11px;border:1px solid #cfdee0;background:white;display:flex;flex-direction:column;justify-content:center}
+.unit3.touched3{background:#e1f4ef;border-color:#80bcaf}
+.unit3 span{font-size:13px;color:var(--sub);font-weight:550}.unit3 b{font-size:15px;line-height:1.5}
+.touched3 span{color:#116958}
+.arc3{position:relative;text-align:center;padding-left:50%;display:flex;align-items:center}
+.arc3:before,.arc3:after{content:"";position:absolute;left:50%}
+.arc3:before{width:1.5px;background:var(--path);top:0;bottom:4px}.arc3:after{bottom:0;transform:translateX(-3.2px);border:4px solid transparent;border-top:6px solid var(--path);border-bottom:0}
+.arc3 span{font-size:12px;color:var(--sub);margin-left:10px;white-space:nowrap}
+.join3{margin:0 auto 10px;width:calc(50% + 7px);height:12px;border:1.5px solid var(--path);border-top:none;border-radius:0 0 8px 8px;position:relative}
+.join3:after{content:"";position:absolute;width:1.5px;left:50%;height:11px;bottom:-11px;background:var(--path)}
+.gate3{padding:10px 12px;gap:12px;font-size:13px;border-radius:10px;justify-content:center;background:#e4ecf1;color:#314d63}
+.gate3 b{white-space:nowrap}.after3 .gate3{background:#155f58;color:#fff}
+.delta3 .caption90{background:#fff}
+#map3[open] summary{margin-bottom:8px}#map3 .panel{margin:12px 0 5px}
+#map3 h2,#map3 h3{color:var(--ink)}
+#pressure .lead,#trial .lead,#parallel .lead{max-width:100ch}
+.split3{display:flex;gap:3px;height:12px;margin:16px 0 9px;border-radius:4px;overflow:hidden}
+.split3 span:first-child{background:#268979;width:39.87%}.split3 span+span{flex:1;background:repeating-linear-gradient(130deg,#c5d3db 0 4px,#dbe5eb 4px 8px)}
+.key3{display:flex;justify-content:space-between;color:var(--sub);font-size:13px}.key3 b{color:var(--teal)}
+.challenge3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.challenge3 article{padding:19px 20px 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.challenge3 h3{font-size:18px;margin:7px 0 8px}.challenge3 p{font-size:14px;color:var(--sub)}.challenge3 article>b{font-size:13px;color:var(--teal)}.challenge3 p+p{border-top:1px solid var(--line);padding-top:10px;margin-top:12px;color:#164f4a}
+#trial .window{grid-template-columns:1.35fr repeat(3,1fr)}#trial .window>div{background:#edf5f4;padding:13px 15px}
+.check3{border:1px solid var(--line);border-radius:16px;background:white;overflow:hidden}.check3 th{background:#eaf1f3}.check3 td:first-child{width:17%;font-weight:650}
+.check3 td:nth-child(2){width:45%}
+@media(max-width:1090px){.graphs3{gap:12px;padding:0 14px 15px}.pair3{padding:13px}.pairtitle3 h3{font-size:16px}.unit3 b{font-size:14px}.gate3{flex-wrap:wrap;gap:2px 8px;min-height:60px;text-align:center}.base3{justify-content:flex-start;column-gap:19px}.tree3{gap:10px}.join3{width:calc(50% + 5px)}.arc3 span{font-size:11px;margin-left:6px}}
+@media(max-width:930px){.graphs3,.challenge3{grid-template-columns:1fr}.pair3{padding:15px}.gate3{min-height:0}.base3{display:grid;grid-template-columns:1fr 1fr}.base3 a{grid-column:1/-1}#trial .window{grid-template-columns:1fr 1fr}.challenge3 article{padding:16px}.challenge3 p+p{padding-top:7px;margin-top:8px}}
+@media(max-width:730px){.delta3 .bluehead .chipset{grid-template-columns:repeat(4,1fr)}.base3,.legend3{padding:11px 15px}.base3{gap:6px 10px}.base3 b{display:block}.legend3{font-size:13px}.graphs3{padding:0 9px 10px}.unit3{padding:7px 3px}.unit3 b{font-size:13px}.unit3 span{font-size:12px}.arc3{padding-left:0;justify-content:center}.arc3 span{position:relative;z-index:1;margin:0;padding:0 3px;background:#f5f8fa;font-size:11px;line-height:1.4}.after3 .arc3 span{background:#f0f9f5}.pair3{padding:12px 9px}.pairtitle3{gap:7px}.pairtitle3 h3{font-size:15px}.pairtitle3>span{padding:3px 6px}.gate3{display:block;padding:8px;font-size:12px}.gate3 b{display:block}.check3 td:first-child,.check3 td:nth-child(2){width:100%}#map3{padding:12px}#trial .window>div{padding:9px 10px}#trial .window b{font-size:14px}.key3{flex-wrap:wrap;gap:5px}.delta3 .bluehead .chipset button{font-size:12px}}
+@media(max-width:370px){.delta3 .bluehead .chipset{grid-template-columns:1fr 1fr}.graphs3{padding:0 6px 9px}.tree3{gap:6px}.join3{width:calc(50% + 3px)}.pair3{padding:9px 7px}.unit3 b,.unit3 span{font-size:12px}.check3 td{overflow-wrap:anywhere}}
+@media print{.graphs3,.tree3{grid-template-columns:repeat(2,1fr)}#map3:not([open]),#archive:not([open]){display:none}.challenge3{grid-template-columns:repeat(3,1fr)}.pair3{break-inside:avoid}}
+.hist3{margin-top:12px}.spec3{margin-top:22px}.spec3 h3{margin-bottom:12px;font-size:18px}.delta3 button{transition:background-color .15s}.check3 td:first-child{color:var(--ink)}.note90,.check3 code{overflow-wrap:anywhere}.spec3 td:first-child{width:22%}.hist3>div{min-width:0}.spec3 a{overflow-wrap:anywhere}
+@media(max-width:640px){.spec3 td:first-child{width:100%}.hist3>div{padding:12px}.hist3 .rowbar{grid-template-columns:1fr max-content}.hist3 .rail{display:none}.hist3 .counts b{font-size:18px}.hist3 .counts span{font-size:12px}.details90{padding:13px}.hist3 .counts{gap:5px}.hist3 .rowbar code{font-size:12px}}
+
+.assembly3,.domains3,.bounds3,.domain3{font-size:14px;text-align:center}
+.assembly3{padding:10px 8px;background:#fff;border:1px solid #ccdce1;border-radius:10px;color:var(--sub);display:flex;align-items:baseline;justify-content:center;gap:12px}
+.assembly3 b{color:var(--ink);font-size:15px}.after3 .assembly3{border-color:#a1d3c7}
+.fork3{height:13px;border:1.5px solid var(--path);border-width:1.5px 1.5px 0;border-radius:8px 8px 0 0;position:relative;margin:12px auto 0;width:calc(66.6667% + 4px)}
+.fork3:after{content:"";position:absolute;height:27px;top:-14px;left:50%;width:1.5px;background:var(--path)}
+.domains3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.domain3{display:flex;flex-direction:column;justify-content:space-between;border-radius:11px;overflow:hidden;border:1px solid #cedfe3;padding:9px 0 6px;gap:5px;background:#fff}
+.domain3 strong{font-weight:660;font-size:15px}.domain3 span,.domain3 b{font-weight:500;font-size:14px;line-height:1.45;display:flex;align-items:center;justify-content:center;flex:auto;min-height:34px;color:var(--sub);padding:5px}
+.after3 .domain3{border-color:#bbdbd3}
+.after3 .domain3 span{background:#daf4eb;border-top:1px solid #bee6da;border-bottom:1px solid #b6e0d4;color:#126654;font-weight:600}
+.after3 .domain3 b{font-weight:600;color:#284356}
+.bounds3{font-size:13px;padding:12px 0;color:var(--sub)}.after3 .bounds3{color:#125b50}
+@media(max-width:1090px){.domain3 strong{font-size:14px}.assembly3,.domain3 span,.domain3 b,.bounds3{font-size:13px}.domains3{gap:8px}}
+@media(max-width:730px){.delta3 .bluehead .chipset{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.delta3 .bluehead .chipset button{font-size:12px;padding-inline:1px}.domain3 strong{font-size:12px}.domains3{gap:5px}.assembly3{gap:7px;align-items:center}.assembly3,.domain3 span,.domain3 b,.bounds3{font-size:12px}.domain3 span,.domain3 b{padding-inline:2px}.legend3 div{flex-wrap:wrap}.legend3 div span{margin-left:5px}.fork3{width:calc(66.6667% + 2px)}.domain3{padding-top:7px}.legend3 i+i{margin-left:4px}.legend3 div{gap:4px}.legend3 div{font-size:11px}}
+@media(max-width:370px){.domain3 strong{font-size:11px}.delta3 .bluehead .chipset button{font-size:11px}.delta3 .bluehead{padding:11px 10px}.domains3{gap:3px}.domain3 span,.domain3 b{font-size:11px}.legend3 div span{width:100%;margin-left:0}.assembly3{padding:8px 4px}}
+
+@media(min-width:851px){.hero .meta{min-width:184px;flex-shrink:0}.hero>div:first-child{min-width:0}}.delta3 .hero{overflow-wrap:anywhere}
+
+/* Architecture view */
+[hidden]{display:none!important}
+html{scroll-padding-top:86px}
+body{background:#f4f8f8}
+h1,h2,h3,p,button{overflow-wrap:anywhere}
+main section:not(#archive section){margin:48px 0 0}
+section[id]>.lead{max-width:71em;font-size:15.5px;margin:8px 0 19px;line-height:1.72}
+.hero .meta{line-height:2.3}.hero p{line-height:1.62}
+.panel{box-shadow:0 4px 16px #103d3b03}
+main a:hover{text-decoration:underline}
+main button:not(.chipset button):hover{text-decoration:underline;text-underline-offset:4px}
+.floor4 .bluehead{padding:14px 22px}.floor4 .chipset button{font-size:14px;padding:7px 19px}
+.vis4{display:grid;grid-template-columns:1fr 2.02fr}
+.before4,.after4,.pad4{padding:16px 19px 12px;min-width:0}.before4{background:#fdfbf8;border-right:1px solid #e6e9e7}
+.sub4{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:0 5px 10px;flex-wrap:wrap;font-size:13px}
+.sub4 h3{font-size:17px;letter-spacing:0;color:var(--teal)}.before4 h3{color:var(--amber)}.sub4 h3 span{margin-left:8px;color:var(--sub);font-size:14px;font-weight:550}
+.keys4,.how4,.workers4 span{display:flex;align-items:center}
+.keys4{gap:7px;color:var(--sub)}.keys4 i,.lg4:before,.labels4 span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;background:#cbdefc;vertical-align:middle}.keys4 i+i{margin-left:8px;background:#9ddbcc}
+.draft4{display:block;width:100%;font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;height:auto}
+.vis4 p,.pad4 p,.pick4 p,.twocol4 p,.example4 p,.fly4 p,.horizon4 p{font-size:14.5px;line-height:1.73;color:var(--sub);margin-top:8px}
+.vis4 p{margin:9px 5px 3px;font-size:14px}.how4{flex-wrap:wrap;gap:5px 19px;border-top:1px solid #e1eaeb;background:#fafcfc;padding:12px 23px;font-size:13px;color:var(--sub)}
+.how4 i{font-size:20px;font-style:normal;color:#4e6c7a;vertical-align:middle;line-height:1}.how4 span:nth-child(2) i{color:var(--amber)}
+.how4 button,.how4 a,.picktext4 button{color:var(--teal);font-size:14px;font-weight:620;margin-left:auto;padding:2px 0}
+.compact4,.timelist4{display:none}
+.insight4,.worthhead4,.impact4,.twocol4,.compare4,.result4,.pick4,.example4{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.insight4{margin-top:14px;align-items:center;background:#e4f3ef;padding:16px 24px;grid-template-columns:1fr auto;gap:28px;border-radius:16px;color:#224f4c}
+.insight4>div{display:flex;align-items:baseline;gap:19px}.insight4 b,.insight4 a{white-space:nowrap}.insight4 p{font-size:14.5px}.insight4 a{font-size:14px;font-weight:650}
+.pad4{padding:22px 25px}.pad4>.sub4{margin:0 0 16px}
+.chain4{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.chain4>div,.fly4>div{position:relative}
+.chain4>div{border-radius:12px;border:1px solid #dbe6ee;background:#f4f8fc;padding:16px;color:var(--sub);font-size:14px;line-height:1.62}
+.chain4 .chosen4{background:#e6f5ed;border-color:#9ecdbc}.chain4 b{display:block;font-size:16px;color:var(--ink);margin:4px 0}
+.chain4 small,.fly4 small,.whiteEyebrow4{font-size:13px;font-weight:600;letter-spacing:.025em;color:var(--teal)}
+.chain4>div:not(:last-child):after,.fly4>div:not(:last-child):after{content:"→";position:absolute;right:-29px;top:calc(50% - 14px);width:27px;line-height:1.2;font-size:22px;text-align:center;color:#658b92}
+.compare4{gap:30px;margin:24px 0 0}.compare4 h3,.picktext4 h3,.twocol4 h3,.example4 h3{font-size:18px}
+.compare4 a{font-size:14px}.compare4>div>a{display:inline-block;margin-top:10px;font-weight:650}.compare4 pre,.py4{font:14px/1.7 Consolas,monospace;white-space:pre-wrap;background:#f0f5f5;border-radius:11px;padding:16px 20px;overflow-wrap:anywhere;margin:10px 0}.py4{max-height:400px;overflow:auto;white-space:pre;font-size:13px}.compare4>div,.pick4>div,.impact4>div,.example4>div{min-width:0}
+#workers4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+#workers4 button{text-align:left;padding:12px 16px;border:1px solid #d8e6e7;border-radius:13px;min-width:0;background:#fbfcfc}
+#workers4 button:hover{text-decoration:none;box-shadow:0 3px 8px #0f524511;border-color:#78afa0}
+#workers4 button[aria-pressed=true]{border-color:#8fc5b4;background:#e9f7f1}#workers4 button:last-child[aria-pressed=true]{background:#fff5e4;border-color:#cfad70}
+#workers4 span{display:flex;justify-content:space-between;color:var(--teal);font-size:13px;font-weight:650;align-items:center}
+#workers4 span i{height:19px;width:19px;border:1px solid #bdcece;border-radius:6px;background:#fff;font-style:normal}
+#workers4 [aria-pressed=true] span i{background:var(--teal);border-color:var(--teal)}#workers4 [aria-pressed=true] span i:after{content:"✓";display:block;text-align:center;font-size:13px;font-weight:bold;color:white;line-height:17px}
+#workers4 b{display:block;font-size:16px;margin:4px 0 2px}#workers4 small,.changes4 small,.s4 span,.build4 small,.sessions4 p,.match4 p,.minor4{font-size:13px;color:var(--sub)}
+.impact4{grid-template-columns:1.45fr 1fr;gap:0}
+.reach4,.sessions4,.picktext4,.match4,.example4>div,.twocol4 article{padding:22px 24px}
+.impact4 h3{font-size:16px}.sessions4{background:#f9fcfc;border-left:1px solid var(--line)}
+.changes4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0 12px}
+.changes4>div{background:#f4f7f9;padding:11px 3px;text-align:center;border-radius:9px;border:1px solid #e0e8ec;font-size:13px}
+.changes4 .changed4{background:#e9f3fb;border-color:#b2d0eb}.changes4 .changed4:last-child{background:#fff2de;border-color:#e4c69d}
+.changes4 b,.changes4 code{display:block}.changes4 b{font-size:13px;color:var(--sub)}.changes4 .changed4 b{color:var(--blue)}.changes4 .changed4:last-child b{color:var(--amber)}
+.changes4 code{font-size:13px;margin:4px auto 6px;font-weight:580;color:var(--ink)}
+#explain4{font-size:14px;line-height:1.72;color:var(--sub)}#explain4 b{color:var(--ink)}
+.s4{display:flex;justify-content:space-between;gap:6px;align-items:baseline;padding:9px 0;border-bottom:1px solid #dce8e9;font-size:14px}.s4 span{margin-left:12px}.s4 strong{font-size:13px;white-space:nowrap;color:var(--teal)}.s4 .old4{color:var(--amber)}.sessions4 p,.match4 p,.minor4{margin-top:10px}#count4{font-size:14px;color:var(--teal);float:right}
+.twocol4{margin-top:15px}.twocol4 article,.example4{background:white;border:1px solid var(--line);border-radius:16px}.table4{margin-top:14px}.table4 td:first-child{width:19%}.table4 td:nth-child(2){width:38%}.table4 td,.table4 th{padding:13px 19px}
+
+.result4{grid-template-columns:1fr 31%;gap:0}
+.build4{display:grid;grid-template-columns:165px 1fr auto;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid var(--line)}.build4:nth-child(3){border:0}.build4 small{display:block}
+.build4.local4{background:#f0f9f4}.rail4{display:flex;align-items:center;height:11px;border-radius:4px;background:#dfe9ed;overflow:hidden;margin-top:7px}.rail4 i,.lg4:before{background:#6291a4}.rail4 i{width:92.5%;height:100%}.rail4 s,.opt4:before{background:#d39758}.rail4 s{width:7%;height:100%}.rail4 em,.bind4:before{background:#078569}.rail4 em{width:.5%;height:100%}.lg4:before{margin-right:6px}.meter4{font-size:13px;color:var(--sub)}.meter4 b{font-size:18px;color:var(--ink)}
+.out4{display:flex;gap:15px;font-size:13px;color:var(--sub)}.out4 b{color:var(--amber);margin-left:3px}.local4 .out4 b{color:var(--teal)}
+.result4 aside,.worthhead4{color:white;background:#174f4c;padding:23px 26px}
+.whiteEyebrow4{color:#ace2d1;display:block;margin-bottom:8px}
+.result4 aside h3{font-size:20px}.result4 aside p,.result4 aside code{color:#e2f2ec;line-height:1.72;font-size:14px}.result4 aside p{margin-top:12px}
+.pick4{margin-top:18px;gap:20px;align-items:center}.picktext4 button{margin:8px 0 0}.match4>div:first-child{color:var(--teal)}.match4>div>b{font-size:32px;letter-spacing:-1px;line-height:1.2}.match4>div>b small{font-size:21px}
+.part4{display:grid;grid-template-columns:104fr 80fr 24fr 24fr;gap:3px;overflow:hidden;height:16px;border-radius:5px;margin:12px 0 14px}
+.part4 i,.labels4 span:before{background:#9bb4c2}.part4 i:nth-child(2),.labels4 span:nth-child(2):before{background:#577ea3}.part4 i:nth-child(3),.labels4 span:nth-child(3):before{background:#dbab60}.part4 i:nth-child(4),.labels4 span:nth-child(4):before{background:#14856f}.labels4{display:flex;flex-wrap:wrap;gap:7px 16px;color:var(--sub);font-size:13px}.labels4 span:before{margin-right:6px}
+.worthhead4{grid-template-columns:1fr auto;align-items:center}.worthhead4 h3{font-size:22px}.worthhead4>div+div{font-size:13px;color:#d4e9e4}
+.fly4{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:44px;padding:22px 24px}.fly4>div:not(:last-child):after{right:-36px}.fly4 h3{font-size:18px;margin:5px 0 10px}.fly4>div+div small{color:var(--teal)}
+.sources4,.three4{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5px;margin:14px 0 11px}.sources4{display:flex;flex-wrap:wrap}.sources4 span,.three4>div{background:#edf3f8;border-radius:9px;padding:8px;font-size:14px;color:#3b5e76}.three4>div{background:#e4f5ee;color:#41625f;padding:9px 3px}.three4 b{color:var(--teal);display:block;margin-bottom:3px}.return4{font-size:14px;color:#23655d;background:#edf7f3;padding:10px 23px;border-top:1px dashed #b2d6cd;text-align:center}.return4 span{font-size:20px;vertical-align:middle;margin-right:6px}
+.example4{margin-top:15px;gap:0;align-items:center}
+.truth4{font-size:14px;color:var(--sub)}.truth4 div{display:flex;gap:16px}.truth4 b{white-space:nowrap;color:var(--teal)}.truth4 div+div{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.truth4 div+div b{color:var(--amber)}
+.subtitle4{margin:29px 0 0;font-size:21px}
+.horizon4{border-left:4px solid #31786b;border-radius:0 14px 14px 0;background:#e8f3f0;margin-top:17px;padding:17px 22px}
+.horizon4 b{font-size:17px}
+#selection4,#architecture{scroll-margin-top:8px}
+footer{line-height:1.7}
+@media(max-width:1100px){
+.before4,.after4{padding:12px 11px}.vis4{grid-template-columns:1fr 2fr}
+.impact4{grid-template-columns:1.25fr 1fr}.reach4,.sessions4,.picktext4,.match4,.example4>div,.twocol4 article{padding:17px}
+.build4{grid-template-columns:134px 1fr auto;gap:13px;padding:14px}.out4{display:grid;gap:1px}.fly4{grid-template-columns:1fr 1.8fr 1fr;padding:17px}.fly4 .three4{font-size:13px}.result4 aside{padding:18px}
+}
+@media(max-width:960px){
+.vis4{grid-template-columns:1fr}.before4{display:grid;grid-template-columns:1fr 1.5fr;gap:0 20px;align-items:center;border-right:none;border-top:1px solid var(--line);padding:12px 22px;order:2}
+.before4 .draft4{width:100%;max-width:316px;grid-column:1;grid-row:1/3;justify-self:center}.before4 .sub4{align-self:end}.before4 p{align-self:start}.after4{max-width:815px;justify-self:center;width:100%;padding:15px 18px}
+.impact4{grid-template-columns:1fr}.sessions4{border:0;border-top:1px solid var(--line)}
+.timewide4{display:none}.timelist4{display:block}.timelist4 li{margin:7px 0}
+.insight4>div{display:block}.insight4{gap:15px}.result4{grid-template-columns:1fr}.result4 aside{padding:18px 23px}
+#workers4{grid-template-columns:repeat(2,1fr);padding:14px}.fly4{grid-template-columns:1fr;gap:30px;padding:22px}.fly4>div:not(:last-child):after{content:"↓";top:auto;right:50%;bottom:-28px}.sources4{margin:6px 0 8px}.worthhead4{grid-template-columns:1fr;gap:8px}.example4,.pick4{grid-template-columns:1fr;gap:0}.example4>div+div,.pick4>div+div{padding-top:5px}
+.chain4{grid-template-columns:1fr 1fr;gap:13px}.chain4>div:not(:last-child):after{display:none}
+}
+@media(max-width:730px){
+html{scroll-padding-top:101px}
+#top .hero .meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;font-size:12px}#top .meta br{display:none}
+#top .hero{display:block;padding:20px 0 14px}#top .hero p{font-size:15px}
+.hero h1{line-height:1.35}.hero .tag{font-size:12px;padding:2px 7px}
+.floor4 .bluehead{padding:14px}.floor4 .chipset button{padding:7px 1px;font-size:13px}
+.floor4 .bluehead h2{font-size:18px}.how4{padding:11px 15px;gap:6px 13px}.how4 button,.how4 a{margin-left:0}
+.twocol4,.compare4,.insight4{grid-template-columns:1fr;gap:12px}
+.insight4{padding:14px 16px}.sub4{margin:0 0 10px}.vis4 p{margin:10px 0 0}
+.pad4{padding:15px}.seqKeys4{display:none}.chain4{gap:7px}.chain4>div{padding:10px;font-size:13px}.chain4 b{font-size:14px}.chain4 small{font-size:12px}.compare4 pre{padding:12px;font-size:13px}
+main section:not(#archive section){margin-top:35px}section[id]>.lead{font-size:14px}
+#workers4{padding:11px;gap:8px}#workers4 button{padding:10px 11px}#workers4 b{font-size:14px}#workers4 small{font-size:12px}.changes4{grid-template-columns:1fr 1fr}
+.changes4 code{margin:2px 0}.s4 span{margin-left:8px}
+.panel.table4{overflow:hidden}.table4 td,.table4 th{padding:9px 12px}
+#evidence4 details,#parallel details{padding:12px 14px}
+}
+@media(max-width:640px){
+.table4 td:first-child,.table4 td:nth-child(2){width:100%}
+.build4{grid-template-columns:1fr auto;gap:5px;padding:13px 16px}.meter4{grid-column:1/-1;grid-row:2}.build4 small{display:block}.meter4 b{font-size:16px}
+.before4{display:block;padding:15px}.before4 .draft4{max-width:380px;margin:auto}.mapwide4{display:none}.compact4{display:block;margin:12px auto 6px;text-align:center;font-size:13px}.assembly4,.pure4{padding:8px 4px;border-radius:9px;background:#edf3f5}.compact4 b{display:block;color:var(--ink)}.pure4{background:#175e58;color:white;margin-top:6px}
+.branches4,.cports4,.friends4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
+.branches4>div,.cports4>div,.friends4>div{position:relative;background:#edf3fd;border-radius:7px;padding:6px 2px;color:#375f95;font-weight:580}.branches4 small{font-size:11px;font-weight:450}.branches4{margin:25px 0}.branches4>div:before,.branches4>div:after{content:"↓";height:22px;position:absolute;left:0;right:0;top:-23px;font-size:16px}.branches4>div:after{top:auto;bottom:-23px}
+.cports4>div,.friends4>div,.cports4+.assembly4{background:#e6f5ee;color:var(--teal)}.friends4{grid-template-columns:1fr 1fr;margin-top:12px}.friends4>div{font-weight:500}.keys4{font-size:12px}
+.after4{padding:14px}.worthhead4,.fly4,.return4{padding:15px}.worthhead4 h3{font-size:19px}.three4>div{font-size:12px;overflow-wrap:anywhere}
+.s4 span{display:block;margin:0}.truth4 div{gap:10px}.picktext4 h3,.twocol4 h3{line-height:1.45}.subtitle4{font-size:19px}.labels4{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:372px){.chain4{grid-template-columns:1fr}.floor4 .chipset button,.compact4{font-size:12px}.after4,.before4{padding:10px}.hero .eyebrow{font-size:12px}#workers4 button{padding:9px 7px}#workers4{gap:5px;padding:7px}#workers4 b{font-size:13px}.changes4 code,.three4 b{font-size:11px}}
+@media print{#architecture>div[hidden]{display:block!important}.how4 button,.picktext4 button{display:none}.vis4{grid-template-columns:1fr 2fr}.before4{order:0;display:block}.mapwide4,.timewide4{display:block}.timelist4,.compact4{display:none}.panel,.horizon4,.twocol4{break-inside:auto}.before4,.after4,.pad4,.twocol4 article,.worth4,.pick4,.table4 tr{break-inside:avoid}}
+
+.file4{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:15px 0}.file4>div{min-width:0}.file4 pre{background:#f3f8f9;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.82 Consolas,monospace;padding:13px;margin:9px 0}.file4 b,.scope4 b{color:var(--ink)}.scope4{padding:13px 16px;background:#f1f8f4;border-radius:11px}.scope4 li{margin-top:4px}
+@media(max-width:850px){.file4{grid-template-columns:1fr}.file4 pre{font-size:13px}}
+
+/* Decision paper */
+.hero5 .meta{min-width:223px}.hero5 .tag{background:#fff0d6}
+.hero5 h1{font-size:clamp(30px,3.25vw,43px);font-weight:750}
+.hero5 p{max-width:810px}.tight5,.mobile5{display:none}
+.options5{box-shadow:0 8px 30px rgba(39,86,83,.045)}
+.pick5,.results5,.steps5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick5{background:#f9fbfb;border-bottom:1px solid var(--line)}
+.pick5 button{display:grid;text-align:left;padding:18px 25px;color:var(--sub);position:relative;gap:2px}
+.pick5 button+button{border-left:1px solid var(--line)}
+.pick5 button[aria-pressed=true]{color:var(--teal);background:#e0f5ed;box-shadow:inset 0 -3px var(--teal)}
+.pick5 button:hover{background:#ecf5f5}.pick5 button:focus-visible{outline-offset:-4px}
+.pick5 span,.pick5 small,.hint5,.who5 small,.m5 small,.k5,.routefoot5,.scope5{font-size:13px}
+.pick5 small{color:var(--sub)}.pick5 span{font-weight:620}
+.pick5 strong{font-size:clamp(17px,1.6vw,21px);color:var(--ink);letter-spacing:-.04em;line-height:1.5}
+#routes5{padding:23px 26px 16px}
+.path5{display:flex;align-items:center;gap:20px;color:var(--teal);font-size:16px;font-weight:660}
+.path5 span{padding:11px 14px;border-radius:10px;background:#eef7f5;flex:1;text-align:center}
+.path5 span:first-child{background:#eef3fc;color:var(--blue)}.path5 span:last-child{background:#e0f5ec}.path5 i{font-style:normal;color:#6d8889;font-size:23px}
+.routebody5,.thesis5{display:grid;grid-template-columns:1fr 1.15fr;gap:40px}
+.routebody5{padding:19px 0 5px}
+.routebody5 p,.thesis5 p,.split5 p,.cases5 p,.scope5,.verdict5 p,.hint5,.who5 small,.m5 small{color:var(--sub)}
+.routebody5 p,.thesis5 p,.split5 p,.cases5 p,.verdict5 p{font-size:14px;margin-top:5px;line-height:1.78}
+.routefoot5{display:inline-block;font-weight:650;margin-top:2px}
+.thesis5{padding:1px 3px 1px 18px;margin:24px 0;border-left:4px solid #228b7e;grid-template-columns:1.15fr 1fr}
+.thesis5 b,.k5,.win5{color:var(--teal)}.thesis5>div+div b,.fail5{color:var(--amber)}
+.lead{max-width:104ch}
+.results5{border-bottom:1px solid var(--line)}.results5>div{padding:20px 26px;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:6px}
+.results5>div+div{border-left:1px solid var(--line)}
+.results5>div:nth-child(2){background:#e7f8ef;color:#056251}
+.results5 span{font-weight:600;font-size:14px;grid-column:1/-1}
+.results5 strong{display:block;font-size:36px;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.4}
+.results5 small,.results5 b{font-size:14px;letter-spacing:0;font-weight:600}
+.results5 small{color:var(--sub)}.results5>div:first-child b{color:var(--amber)}
+.chart5{padding:23px 26px 20px}.plothead5{display:flex;gap:9px 24px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.plothead5 h3,.sys5 h3{font-size:18px}.legend5{display:flex;align-items:center;gap:17px;color:var(--sub);font-size:13px}
+.legend5 span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:#0a7b68;vertical-align:-1px;margin-right:6px}
+.legend5 span:nth-child(2):before{background:#e6eeee}.legend5 span:last-child:before{background:#fbd19a}
+#grid5,.group5{display:grid}#grid5{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.group5{grid-template-columns:97px repeat(10,minmax(0,1fr));font-size:13px;font-variant-numeric:tabular-nums}
+.group5+ .group5{grid-template-columns:repeat(10,minmax(0,1fr))}.group5+.group5 .keys5{display:none}
+#grid5{grid-template-columns:calc(50% + 48.5px) 1fr}
+.group5>button,.keys5{display:grid;grid-template-rows:24px repeat(3,30px);align-items:stretch;gap:5px;padding:5px}
+.keys5{color:var(--sub);padding-left:0;line-height:30px;font-weight:600}.keys5 span:first-child{line-height:24px;color:#61757d}
+.group5 button{padding:5px 3px;border-radius:8px;line-height:25px}
+.group5 button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #203d50;background:#e4eef6}
+.group5 button:hover{background:#ddebeb}.group5 button span{border-radius:5px;line-height:30px;font-size:16px;font-weight:660}
+.off5{background:#eaf0f1;color:#64808b}.yes5{background:#0a7b68;color:white}.diff5{background:#fbd6a4;color:#81440b}
+.hint5{margin:10px 0 15px}#trial5{border:1px solid #dfeae9;border-radius:13px;background:#f7fafb;display:grid;grid-template-columns:.87fr 1.13fr;gap:20px;padding:17px 20px;align-items:center}
+.who5 strong{font-size:17px}.who5 small{font-weight:470}.who5 p{margin:4px 0;font-size:14px}
+.m5{display:grid;grid-template-columns:1.12fr repeat(3,1fr);text-align:right;gap:5px;font-size:14px;font-variant-numeric:tabular-nums}
+.m5 div{display:grid;gap:4px}.m5 div:first-child{text-align:left}.m5 span{color:var(--sub);font-size:13px}
+.data5 .how4 a{margin-left:0}.data5 .how4 span{margin-right:auto}
+.repro5 pre{color:#20495a;background:#f3f7fa;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 18px;border-radius:12px;font:13px/1.58 Consolas,monospace}
+.schematic5{padding:16px 19px 9px}.scope5{margin-top:12px;max-width:110ch}.cases5{margin-top:21px}
+.k5{display:block;font-weight:650;margin:0 0 7px}.cases5 article+article{background:#eff9f5;border-color:#c8e2d9}
+.cases5 article p{margin-top:10px}.cases5 article a{font-size:13px;font-weight:590}
+.rounds5 td:first-child{width:14%}.rounds5 td:nth-child(2){width:24%}.rounds5 td:nth-child(3){width:29%}
+.verdict5{margin:24px 0 32px;padding:26px 27px;background:#e6f4f1;border-radius:18px;border:1px solid #c8e5df}.verdict5 h3{font-size:22px}.steps5{margin:19px 0;gap:14px}
+.steps5>div{background:white;border-radius:11px;padding:15px 18px}.steps5 b{font-size:15px;color:var(--teal)}
+.conclude5{padding-top:14px;border-top:1px solid #bedad5}.conclude5 b{color:#155546}
+#native5{color:var(--ink);font-size:15px}#native5[open]{background:none;padding:0;border:0}
+#native5[open]>summary{padding:14px 19px;background:white;border-radius:12px;border:1px solid var(--line)}
+#native5>p{margin:18px 4px;color:var(--sub)}
+#native5>summary,#archive>summary{font-weight:620;font-size:15px}
+@media(max-width:1100px){
+#grid5{grid-template-columns:1fr;row-gap:6px}.group5+.group5{grid-template-columns:97px repeat(10,minmax(0,1fr))}.group5+.group5 .keys5{display:grid}
+.pick5 button{padding:16px}.results5>div{padding:17px}
+.hero5 .meta{min-width:173px}.hero5 h1{font-size:clamp(25px,3vw,34px)}.hero5 .line5{display:none}
+}
+@media(max-width:890px){
+.routebody5,.thesis5{gap:19px}.steps5{grid-template-columns:1fr;gap:8px}
+.schematic5{display:none}.mobile5{display:grid;gap:15px;padding:18px 18px 18px 36px;margin:0;color:var(--sub);font-size:14px}.mobile5 b{color:var(--teal)}
+.hero.hero5{display:block}.hero5 .meta{text-align:left;margin-top:10px}.hero5 .meta br{display:none}
+.hero5 .meta a{margin-left:8px}#trial5{grid-template-columns:1fr;gap:13px}.m5{max-width:560px}
+.results5 b{grid-column:1/-1}.results5 span{font-size:13px}
+.pick5 small{display:none}.chart5{padding:16px}
+}
+@media(max-width:710px){
+.pick5 button{padding:12px}.pick5 strong{font-size:15px;line-height:1.35}.pick5 span{font-size:12px}
+#routes5{padding:16px}.path5{font-size:14px;gap:6px}.path5 span{padding:10px 6px}.path5 i{font-size:16px}
+.routebody5,.thesis5{grid-template-columns:1fr;gap:10px}.routebody5{padding:14px 0 6px}
+.routebody5 p,.thesis5 p{margin-top:2px}.thesis5{padding-left:13px}.results5>div{display:block;padding:13px 11px}
+.results5 strong{font-size:29px}.results5 small,.results5 b{font-size:12px}
+.sys5 .bluehead{flex-direction:column;align-items:flex-start;padding:14px}.sys5 .chipset{width:100%}
+.sys5 button{flex:1}.rounds5 td:nth-child(3){width:100%}.verdict5{padding:18px 16px}.steps5>div{padding:13px}
+}
+@media(max-width:600px){
+.tight5{display:block}.hero5 .meta a{margin:0}#top .hero5 h1{font-size:clamp(23px,6.2vw,28px)}
+.pick5{grid-template-columns:1fr}.pick5 button{display:flex;justify-content:space-between;align-items:center;text-align:right;padding:12px;gap:7px}
+.pick5 button+button{border-top:1px solid var(--line);border-left:0}.pick5 button[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal)}
+.pick5 button strong{font-size:14px}.pick5 button span{text-align:left;font-size:12px;white-space:nowrap}
+.path5{flex-wrap:wrap;font-size:13px;gap:3px}.path5 i{display:none}.path5 span{padding:8px 3px;border-radius:5px;min-height:56px;display:grid;align-content:center}
+.path5 span+span:before{content:""}.group5,.group5+.group5{grid-template-columns:68px repeat(10,minmax(0,1fr));font-size:11px}
+.group5 button{padding:4px 1px;border-radius:6px}.group5>button,.keys5{grid-template-rows:22px repeat(3,24px);gap:3px}
+.group5 button span{font-size:13px;line-height:24px;border-radius:4px}.group5 button b{font-size:10px;letter-spacing:-.6px;line-height:22px;font-weight:620}
+.keys5{padding:4px 0;line-height:24px}.keys5 span:first-child{line-height:22px}
+.results5>div{padding:10px 8px}.results5 span{font-size:12px;line-height:1.55;display:block;min-height:38px}.results5 strong{font-size:24px}
+.legend5{gap:11px;font-size:12px}.chart5{padding:16px 10px 12px}.hint5{font-size:12px}
+#trial5{padding:13px 10px}.m5,.m5 small,.m5 span{font-size:12px}.m5{gap:3px}.who5 p{font-size:13px}
+.verdict5 h3{font-size:19px}.steps5 p{margin-top:3px}.repro5 pre{padding:10px;font-size:12px}
+}
+@media(max-width:380px){
+.group5,.group5+.group5{grid-template-columns:58px repeat(10,minmax(0,1fr));font-size:10px}.group5 button b{font-size:9px}
+.pick5 button,.chart5{padding:10px 7px}.pick5 button strong{font-size:13px}.m5,.m5 small,.m5 span{font-size:11px}
+.hero5 .meta a{display:none}.results5>div{padding:9px 6px}
+}
+@media print{.sys5>div[hidden]{display:block!important}.schematic5{display:block}.mobile5{display:none}.sys5,.data5{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><div class="wrap">
+<a class="brand" href="https://dong1017.github.io/inferrsi-design/" aria-label="InferRSI 架构全景"><!-- InferMatrixLab/InferRSI @ 47c8b60d · docs/assets/logo/inferrsi-logo-light.svg --><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
+    <linearGradient id="whip-emblem-light" x1="5%" y1="65%" x2="95%" y2="5%">
+      <stop offset="0%" stop-color="#131c3d"/><stop offset="48%" stop-color="#087b70"/><stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="bow-emblem-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#087b70"/><stop offset="100%" stop-color="#6c4da0"/>
+    </linearGradient></defs><rect width="256" height="256" rx="48" fill="#ffffff"/><g transform="translate(6.40,6.40) scale(0.95)"><g transform="translate(-6,8)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#8b5cf6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#14b8a6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#14b8a6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#8b5cf6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#8b5cf6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#14b8a6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#14b8a6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#8b5cf6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    </g></g></g></g></g></svg>InferRSI</a>
+
+<nav aria-label="架构目录"><a href="#top" aria-current="location">架构决策</a><a href="#compare5">实验复算</a><a href="#design5">目标架构</a><a href="#rounds5">去留条件</a></nav>
+<a class="goto" href="https://dong1017.github.io/inferrsi-design/">架构全景 ↗</a></div></header>
+<main class="wrap">
+<div class="hero hero5"><div><div class="eyebrow">InferRSI　 /　架构决策　·　2026.12.12</div>
+<h1>有了 Red 和 CO-RSI，<br class="tight5">InferRSI 还要自建什么？</h1>
+<p>建议先做适配。服务协议吻合就用 Red，通用搜索优先接 CO-RSI。<br class="line5">保留已有的设备执行和任务复测能力，暂缓扩建第三套通用搜索框架。</p></div>
+<div class="meta"><span class="tag">讨论稿 · 尚未迁移</span><br><a href="#rounds5">三个架构视角 × 三轮质询 ↓</a></div></div>
+<div class="panel options5">
+<div class="pick5" role="group" aria-label="对照三种任务的最小方案">
+<button data-route5="0" aria-pressed="true"><span>01　单一服务调优</span><strong>RedRSI-Serve</strong><small>协议吻合时，零新增依赖</small></button>
+<button data-route5="1" aria-pressed="false"><span>02　多策略搜索</span><strong>CO-RSI + 任务适配器</strong><small>搜索交给 CO，规则留在项目</small></button>
+<button data-route5="2" aria-pressed="false"><span>03　已有补丁要复测</span><strong>项目脚本 / 现有 CLI</strong><small>先用原有设备与校验工具</small></button></div>
+<div id="routes5" aria-live="polite"></div>
+</div>
+<div class="thesis5"><div><b>可能值得长期积累的资产</b><p>一份真实优化案例，连同可执行的对照、失败边界和可复核的原始证据。下一次换引擎或设备时，团队能否用它少跑一次昂贵的错误实验？</p></div><div><b>还没有直接证据</b><p>目前有任务级积累，未证明这些案例能跨团队节省卡时，也未证明独立维护平台比直接适配便宜。</p></div></div><section id="compare5">
+<div class="sectionLabel">01　/　可替代性实验　·　DeepSeek V4.1 Flash</div>
+<h2>一个 CO-RSI 自定义 Gate，复现了 20 轮性能筛选</h2>
+<p class="lead">把历史测量装入 CO-RSI 的验证报告。每轮沿用当时的父代和初始基线，调用两个真实的 Gate，再与记录中的晋级标记比较。两种规则看到相同的耗时。</p>
+<div class="panel data5">
+<div class="results5"><div><span>单指标 · C16 降低即选</span><strong>12 <small>/ 20</small></strong><b>多选 5 轮</b></div><div><span>自定义 · 三档性能门槛</span><strong>7 <small>/ 20</small></strong><b>逐轮差异 0</b></div><div><span>InferRSI 原始记录</span><strong>7 <small>/ 20</small></strong><b>晋级 7 轮</b></div></div>
+<div class="chart5">
+<div class="plothead5"><h3>同一组候选，哪些会被选中？</h3><div class="legend5"><span>选中</span><span>未选</span><span>与历史不一致</span></div></div>
+<div id="grid5"></div>
+<p class="hint5">点选任意轮次查看相对变化。TPOT 为每个输出 token 的耗时，降低记为正值。C1、C4、C16 分别表示并发数。</p>
+<div id="trial5" aria-live="polite"></div>
+</div>
+<div class="how4"><span>8 × 昇腾 910C　·　固定 20 轮　·　仅复算性能条件</span><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/field-notes/deepseek-v41-flash-service-reuse.md#L81-L90">原始阈值 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/deepseek-v41-flash-service-reuse-20261124/results/replay-trials.jsonl">逐轮数据 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/deepseek-v41-flash-service-reuse-20261124/results/summary.json">判定原因 ↗</a></div>
+</div>
+<div class="twocol4 split5">
+<article><h3>什么被替代了？</h3><p>这组样本的性能筛选。按 C1、C4、C16 排列，相对父代的收益门槛依次是 2%、2.5%、4%，至少一档达标。相对父代和初始基线，三档回退上限依次是 1%、1.5%、3%，任何一档都不能超限。这条规则可以写在项目内。</p></article>
+<article><h3>还不能推出什么？</h3><p>原记录 13 轮止于性能，余下 7 轮质量均过关，缺少“性能过、质量败”的样本。两条搜索路径一旦分叉，后续父代会变。这里没有重跑设备、完整搜索或最终验收，也没有比较 Red 的优化效果。</p></article></div>
+<details class="repro5"><summary>核查实验设计与复现代码　·　CO-RSI c89664878 × InferRSI 47c8b60d</summary>
+<p>用 Python 3.12 在隔离环境直接加载 CO-RSI 原实现。每次把单次历史测量封装为一个合成验证任务，调用 validate_report、validate_comparable、Gate.decide 和 validate_decision。单指标组显式设置 strict=True 并最小化 C16。项目组传入基线和相同测量，计算性能资格。判定函数看不到历史晋级、质量和清理标签。一个独立的标准库函数只读尝试 ID、父代 ID 与三档耗时，也得到相同的 7 轮。</p>
+<p>这是对已公开规则的回放。验证报告的结构通过校验，不代表 CO-RSI 调度过原始试验。使用完整、有效的计时记录，没有覆盖缺失值路径。固定基线相对收益及质量仍需另行验收。原独立运行的 A/A 就绪状态为 INCONCLUSIVE，未作为 #602 的正式验收。</p>
+<div class="links"><a href="https://github.com/openJiuwen-ai/co-rsi/blob/c89664878e8cc210a8356eec9475d12e963a7f9b/library/common/operators/gate/simple_hillclimb_gate.py#L28-L52">内置 Gate ↗</a><a href="https://github.com/openJiuwen-ai/co-rsi/blob/c89664878e8cc210a8356eec9475d12e963a7f9b/src/corsi/contracts/interfaces.py#L225-L241">扩展接口 ↗</a><a href="https://github.com/openJiuwen-ai/co-rsi/blob/c89664878e8cc210a8356eec9475d12e963a7f9b/src/corsi/contracts/evaluation.py">验证报告 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/field-notes/deepseek-v41-flash-service-reuse.md">实验范围 ↗</a></div>
+<p>将下方代码保存为 replay.py，使用 <a href="https://github.com/openJiuwen-ai/co-rsi/archive/c89664878e8cc210a8356eec9475d12e963a7f9b.zip">CO-RSI 源码 ZIP</a> 和 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/deepseek-v41-flash-service-reuse-20261124/results/replay-trials.jsonl">逐轮数据文件</a>。命令见开头两行。仅执行离线对照。</p>
+<pre><code># Python 3.12 · CO-RSI c89664878 · no device access
+# python -I -S replay.py co-rsi-&lt;commit&gt;.zip replay-trials.jsonl
+import json, math, re, sys, zipfile
+from pathlib import Path
+zpath, archive = (Path(x).resolve() for x in sys.argv[1:])
+root = "co-rsi-c89664878e8cc210a8356eec9475d12e963a7f9b"
+sys.path[:0] = [str(zpath/root/"src"),
+                str(zpath/root/"library/common/operators/gate")]
+from simple_hillclimb_gate import SimpleHillclimbGate
+from corsi.contracts.benchmark import metric
+from corsi.contracts.interfaces import GateContext, GateOperator
+from corsi.contracts.models import Decision
+from corsi.contracts.evaluation import validate_comparable, validate_report
+from corsi.contracts.validation import validate_decision
+
+C = ("C1", "C4", "C16")
+GAIN = (2, 2.5, 4)
+CAP = (1, 1.5, 3)
+
+def perf(candidate, parent, base):
+    def delta(ref):
+        return [(1 - candidate[k] / ref[k]) * 100 for k in C]
+    a, b = delta(parent), delta(base)
+    gained = any(x &gt;= g for x,g in zip(a, GAIN))
+    safe = all(min(x,y) &gt;= -d for x,y,d in zip(a, b, CAP))
+    return gained and safe
+
+class WorkloadGate(GateOperator):
+    retry_safe = True
+
+    def decide(self, candidate_val, parent_val, ctx):
+        ok = perf(candidate_val["metrics"], parent_val["metrics"], ctx.config)
+        return Decision(ok, "TPOT: gain and both regression limits")
+
+def report(key, values):
+    assert all(math.isfinite(values[k]) and values[k] &gt; 0 for k in C)
+    metrics = {k: metric(k, "Archived TPOT", unit="ms", direction="minimize",
+                         failure_score=1000000, format="number") for k in C}
+    conditions = dict(tasks=[["deepseek","v41-flash"]], repetitions=1,
+        seed=None, grader="archived-tpot", runtime="offline", primary_metric="C16",
+        metrics=metrics, grading_metering=dict(mode="none", no_model=True),
+        execution_tokens_all_attempts=False,
+        failure_scores={k: m["failure_score"] for k,m in metrics.items()},
+        execution_timeout=5, grading_timeout=5)
+    item = dict(task_id="deepseek", repetition=0, snapshot_id=key,
+                status="graded", scores=values, calls=[], score_source="graded")
+    r = dict(run_id="historical", evaluation_id=key, snapshot_id=key,
+        split="val", conditions=conditions, items=[item], metrics=values,
+        complete=True, planned=1, valid=1, errors=0, cancelled=0,
+        not_started=0, coverage=1., denominator=1, missing_policy="failure_score",
+        failure_scored=0)
+    validate_report(r)
+    return r
+
+data = [json.loads(l) for l in archive.read_text(encoding="utf-8").splitlines()]
+rows = {x["configuration"]["label"]: x for x in data}
+base = rows["baseline"]["tpot_ms"]
+pool = {x["attempt_id"]: x["tpot_ms"] for k,x in rows.items()
+        if k == "baseline" or re.fullmatch("R[0-9]{2}", k)}
+assert len(pool) == 21
+cfg = dict(**base, primary_metric="C16", direction="minimize")
+for gate in [SimpleHillclimbGate(strict=True), WorkloadGate()]:
+    predictions = {}
+    for label, x in rows.items():
+        if not re.fullmatch("R[0-9]{2}", label):
+            continue
+        cid, pid = x["attempt_id"], x["parent_attempt_id"]
+        a, p = report(cid, pool[cid]), report(pid, pool[pid])
+        validate_comparable(a, p)
+        d = gate.decide(a, p, GateContext(call_id=cid, config=cfg))
+        predictions[label] = validate_decision(d).accepted
+    expected = {k: rows[k]["promoted"] for k in predictions}
+    assert len(expected) == 20
+    print(type(gate).__name__, sum(predictions.values()),
+          "disagreements", [k for k,v in predictions.items() if v != expected[k]])
+</code></pre></details>
+</section><section id="design5">
+<div class="sectionLabel">02　/　目标架构　·　先保留独立复测的能力</div>
+<h2>一次搜索只有一个负责人，项目保留采用权</h2>
+<p class="lead">当前原生 Harness 同时处理会话、执行和选择。接入外部搜索后，只抽出任务复测所需的代码。搜索预算、谱系和本轮最优留在发起方，复测方只回答这份候选在给定条件下是否合格。</p>
+<figure class="panel sys5">
+<div class="bluehead"><h3 id="heading5">三条路径，两个决定</h3><div class="chipset" role="group" aria-label="查看目标结构"><button data-switch5="run" aria-controls="run5" aria-pressed="true">运行边界</button><button data-switch5="deps" aria-controls="deps5" aria-pressed="false">代码依赖</button></div></div>
+<div id="run5"><div class="schematic5"><svg xmlns="http://www.w3.org/2000/svg" class="draft4 " role="img" aria-label="选择一条运行路径。Red 协议一致可直用，CO 或独立复测按需调用项目代码。搜索最优和项目采用彼此隔离。" viewBox="0 0 1130 468"><defs><marker id="host5dep" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#506f80"/></marker><marker id="host5pin" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#ae6524"/></marker><marker id="host5go" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#137966"/></marker><marker id="host5ret" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#4d659d"/></marker></defs><text x="22" y="24" text-anchor="start" font-size="15" fill="#466374" font-weight="650" >01　选一个入口</text><text x="333" y="24" text-anchor="start" font-size="15" fill="#466374" font-weight="650" >02　项目需要什么证据？</text><text x="865" y="24" text-anchor="start" font-size="15" fill="#466374" font-weight="650" >03　谁能改变结果？</text><rect x="7" y="41" width="1116" height="98" rx="15" fill="#f6f9fc" stroke="#dce5ee" /><rect x="22" y="55" width="231" height="70" rx="11" fill="#edf3fd" stroke="#c6d7ee" /><text x="137.5" y="86" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >RedRSI-Serve</text><text x="137.5" y="107" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >原生搜索、校验、回滚</text><rect x="333" y="55" width="450" height="70" rx="11" fill="#fff" stroke="#c6d7ee" /><text x="558" y="86" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >沿用 Red 的校验和本地最优</text><text x="558" y="107" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >当正确性、负载、采样和回滚契约吻合</text><rect x="864" y="55" width="240" height="70" rx="11" fill="#def4ec" stroke="#aedcce" /><text x="984" y="86" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >项目确认沿用</text><text x="984" y="107" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >无需引入 InferRSI</text><path d="M253 90H332" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5ret)"/><path d="M783 90H863" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5ret)"/><rect x="312" y="191" width="492" height="205" rx="16" fill="#f0faf7" stroke="#b4dfd3" /><text x="330" y="217" text-anchor="start" font-size="15" fill="#086f60" font-weight="700" >项目内任务包　/　按需接入</text><rect x="22" y="191" width="231" height="80" rx="11" fill="#edf3fd" stroke="#c6d7ee" /><text x="137.5" y="227" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >CO-RSI + 项目 Gate</text><text x="137.5" y="248" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >CO 拥有预算、父代、谱系</text><rect x="22" y="316" width="231" height="80" rx="11" fill="#fff" stroke="#d4e2e5" /><text x="137.5" y="352" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >现有 CLI 或项目脚本</text><text x="137.5" y="373" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >固定候选可直接复测</text><rect x="330" y="237" width="200" height="83" rx="11" fill="#fff" stroke="#b4dfd3" /><text x="430" y="274.5" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >运行与恢复</text><text x="430" y="295.5" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >尝试标识 · 租约 · 清理</text><rect x="584" y="237" width="201" height="83" rx="11" fill="#fff" stroke="#b4dfd3" /><text x="684.5" y="274.5" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >独立判定</text><text x="684.5" y="295.5" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >对照 · 质量 · 性能</text><path d="M253 231H282V259H329" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5go)"/><path d="M253 356H282V297H329" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5go)"/><path d="M530 278H583" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5go)"/><text x="557" y="266" text-anchor="middle" font-size="12" fill="#086f60" font-weight="550" >事实</text><path d="M538 125V226H487V236" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#host5pin)"/><text x="551" y="164" text-anchor="start" font-size="14" fill="#95531e" font-weight="590" >若规则不同，只转交隔离候选供复测</text><text x="557" y="351" text-anchor="middle" font-size="15" fill="#086f60" font-weight="700" >输出　带条件的结论与证据引用</text><text x="557" y="375" text-anchor="middle" font-size="14" fill="#466374" font-weight="520" >通过　/　不通过　/　证据不足</text><rect x="864" y="191" width="240" height="80" rx="11" fill="#edf3fd" stroke="#c6d7ee" /><text x="984" y="227" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >搜索宿主</text><text x="984" y="248" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >只更新本轮搜索父代</text><rect x="864" y="316" width="240" height="80" rx="11" fill="#fff2df" stroke="#ebcfaa" /><text x="984" y="352" text-anchor="middle" font-size="16" fill="#95531e" font-weight="700" >项目采用入口</text><text x="984" y="373" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >独立复测后更新项目基线</text><path d="M785 258H833V231H863" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5ret)"/><path d="M785 297H833V356H863" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#host5pin)"/><text x="985" y="299" text-anchor="middle" font-size="14" fill="#95531e" font-weight="680" >本地最优 ≠ 项目基线</text><rect x="22" y="416" width="1082" height="40" rx="9" fill="#f6f9fa" stroke="#d4e2e5" /><text x="562" y="441" text-anchor="middle" font-size="14" fill="#466374" font-weight="560" >知识库可检索同条件案例，也可接收带来源的经验草稿。它没有写入父代、复测结论或项目基线的权限。</text></svg></div>
+<ol class="mobile5"><li><b>Red 直接使用</b>　若校验和采用语义一致，无需接入 InferRSI。不一致时，输出隔离候选供单独复测。</li><li><b>CO 或现有 CLI</b>　选择一个入口。项目任务包调用设备，依据双对照、质量与性能输出三态结论。</li><li><b>区分写入权限</b>　搜索器更新自己的父代。项目依据独立证据更新基线。知识库只提供案例、接收草稿。</li></ol>
+<figcaption class="how4">实线表示运行和决策路径，虚线表示按需转交候选的设计选项。Red 的提交前替换接口尚未验证。没有搜索时忽略“搜索宿主”。</figcaption></div>
+<div id="deps5" hidden><div class="schematic5"><svg xmlns="http://www.w3.org/2000/svg" class="draft4 " role="img" aria-label="代码依赖从宿主与设备适配器指向项目内的输入输出与纯判定，任务包不引用具体宿主、设备或知识服务。" viewBox="0 0 1130 412"><defs><marker id="deps5dep" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#506f80"/></marker><marker id="deps5pin" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#ae6524"/></marker><marker id="deps5go" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#137966"/></marker><marker id="deps5ret" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#4d659d"/></marker></defs><text x="21" y="24" text-anchor="start" font-size="15" fill="#365c94" font-weight="670" >入口适配器　/　随宿主变</text><text x="363" y="24" text-anchor="start" font-size="15" fill="#086f60" font-weight="670" >项目内部　/　稳定输入与结论</text><text x="863" y="24" text-anchor="start" font-size="15" fill="#95531e" font-weight="670" >外部实现　/　随设备和数据变</text><rect x="331" y="42" width="468" height="353" rx="16" fill="#f0faf6" stroke="#a8dfce" /><rect x="20" y="54" width="246" height="86" rx="11" fill="#edf3fd" stroke="#ccdbef" /><text x="143" y="93" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >tools / verify</text><text x="143" y="114" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >只读复算 · 无搜索循环</text><rect x="20" y="175" width="246" height="86" rx="11" fill="#edf3fd" stroke="#ccdbef" /><text x="143" y="214" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >apps / native</text><text x="143" y="235" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >会话恢复 · 原生选择策略</text><rect x="20" y="296" width="246" height="86" rx="11" fill="#edf3fd" stroke="#ccdbef" /><text x="143" y="335" text-anchor="middle" font-size="16" fill="#365c94" font-weight="700" >adapters / corsi</text><text x="143" y="356" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >报告映射 · Gate · 父代</text><rect x="355" y="54" width="420" height="74" rx="11" fill="#fff" stroke="#b4dfd3" /><text x="565" y="87" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >task / model</text><text x="565" y="108" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >候选摘要 · 固定对照 · 负载 · 版本 · 证据</text><rect x="355" y="175" width="190" height="86" rx="11" fill="#def4ec" stroke="#a7d4c8" /><text x="450" y="214" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >task / assess</text><text x="450" y="235" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >事实 → 资格与原因</text><rect x="585" y="175" width="190" height="86" rx="11" fill="#fff" stroke="#b4dfd3" /><text x="680" y="214" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >task / ports</text><text x="680" y="235" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >运行与案例查询接口</text><path d="M450 175V129" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5go)"/><path d="M680 175V129" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5go)"/><rect x="355" y="308" width="420" height="74" rx="11" fill="#fff" stroke="#b4dfd3" /><text x="565" y="341" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >task / evaluate</text><text x="565" y="362" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >绑定尝试标识 · 请求运行或取回结果 · 调用判定</text><path d="M450 308V262" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5go)"/><path d="M680 308V262" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5go)"/><path d="M266 97H308V198H354" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5ret)"/><path d="M266 218H296V316H354" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5ret)"/><path d="M266 339H354" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5ret)"/><rect x="863" y="54" width="245" height="86" rx="11" fill="#fff2df" stroke="#efd6b4" /><text x="985.5" y="93" text-anchor="middle" font-size="16" fill="#95531e" font-weight="700" >devices / resident</text><text x="985.5" y="114" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >启动 · 回查 · 清理凭证</text><rect x="863" y="175" width="245" height="86" rx="11" fill="#fff2df" stroke="#efd6b4" /><text x="985.5" y="214" text-anchor="middle" font-size="16" fill="#95531e" font-weight="700" >devices / cold</text><text x="985.5" y="235" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >新进程复测 · 原始产物</text><rect x="863" y="296" width="245" height="86" rx="11" fill="#fff2df" stroke="#efd6b4" /><text x="985.5" y="335" text-anchor="middle" font-size="16" fill="#95531e" font-weight="700" >knowledge / reader</text><text x="985.5" y="356" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >限定查询 · 返回案例引用</text><path d="M863 97H831V193H776" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5pin)"/><path d="M863 218H776" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5pin)"/><path d="M863 339H831V243H776" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#deps5pin)"/></svg></div>
+<ol class="mobile5"><li><b>入口适配器 → 项目任务</b>　CO 映射报告，原生 CLI 管理自己的会话，离线脚本直接调用 assess。</li><li><b>evaluate → assess 和 ports → model</b>　规则只读冻结输入和测量。运行与案例查询接口由任务定义。</li><li><b>设备和知识实现 → ports</b>　常驻设备、冷启动和知识源分别实现窄接口，入口按所选版本装配。</li></ol>
+<figcaption class="how4">箭头代表代码依赖。目录为提案。Red 直用路径无此依赖。不同的模型规则留在各自项目内，装配入口只加载本次选中的实现。</figcaption></div></figure>
+<div class="panel table4 change5"><table><thead><tr><th>变化来自哪里</th><th>当前已有的代码或行为</th><th>目标中的最小修改范围</th></tr></thead><tbody>
+<tr><td>Bot A　新搜索器</td><td data-h="现状">原生 Harness 管理会话和选择。再套一层外部搜索会产生两个父代写入者。</td><td data-h="目标">只给新宿主增加候选与报告映射。外部路径不启动原生搜索，原生 CLI 保留自己的选择逻辑。</td></tr>
+<tr><td>Bot B　换设备</td><td data-h="现状"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/serving/box_resident.py#L1654-L1660">常驻服务已有租约与清理凭据</a>。本地 CPU 尝试接口不具备全部设备语义。</td><td data-h="目标">设备适配器实现启动、查回和清理。超时用原尝试标识查回，清理未证实则暂停。不得盲目重发，也不把未知换成低分。</td></tr>
+<tr><td>Bot C　改质量标准</td><td data-h="现状">DeepSeek 性能与 GSM8K、H3 音视频一致性依赖不同的对照和产物。</td><td data-h="目标">修改对应任务的 assess 与协议版本。判定只读冻结输入，质量缺失且是必需项时留在待定状态，不进入二值 Gate。</td></tr>
+<tr><td>Bot D　换知识源</td><td data-h="现状">案例的有效性受引擎、硬件、模型、负载影响，已有知识交付和版本记录。</td><td data-h="目标">只替换检索实现。候选引用实际用过的案例和依据。新结果形成待核实案例，旧任务继续用原版本。知识源无权修改判定。</td></tr>
+</tbody></table></div>
+<p class="scope5">跨模块变化仍然存在。给旧判定增加必要事实，须同时升级采集和规则。只提取两个独立调用方确实共用、且维护成本更低的部分。早期直接用函数和项目脚本，不增加网络服务。</p>
+</section><section id="rounds5">
+<div class="sectionLabel">03　/　去留条件　·　架构反方讨论</div>
+<h2>如果明天停止开发 InferRSI，会损失什么？</h2>
+<div class="twocol4 cases5"><article><span class="k5">可以直接交出去</span><h3>通用提案、搜索和候选排名</h3><p>固定服务语义可以直接交给 Red。CO 已有可替换的 Gate，单个任务的多指标判定也可以在插件里完成。即使需要一份额外复测脚本，也没有足够理由独立建设第三个宿主。</p><p><a href="https://github.com/redai-studio/RedRSI-Serve/blob/eafd577b723b805f5c689dfb97bda9e0fc1a62fd/redrsi_serve/runtime/hotswap.py#L689-L724">Red 的本地采用路径 ↗</a>　<a href="https://github.com/openJiuwen-ai/co-rsi/blob/c89664878e8cc210a8356eec9475d12e963a7f9b/src/corsi/contracts/benchmark.py#L128-L211">CO 的任务接口 ↗</a></p></article>
+<article><span class="k5">值得保存的实际案例</span><h3>H3 热更新，如何知道补丁真的生效？</h3><p>#937 特意让输出发生可见变化。热更新结果既要区别于父版，又要匹配冷启动候选，还要能排空请求和回滚。这套对照、输入和校验器值得保留。若只有这条路径用到，留在 H3 项目即可。</p><p><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/box-vllm-omni-910b1-937/validator/audit_pilot.py#L5-L26">校验逻辑 ↗</a>　<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/box-vllm-omni-910b1-937/results/summary.json">试验记录 ↗</a>　<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/h3-ref2va-ascend-293/results/final-5s/README.md">另一项独立的 5 秒任务 ↗</a></p></article></div>
+<h3 class="subtitle4">三个架构视角，三轮反向质询</h3>
+<div class="panel table4 rounds5"><table><thead><tr><th>立场</th><th>第一轮　直接替代</th><th>第二轮　寻找反例</th><th>第三轮　替独立项目辩护</th></tr></thead><tbody>
+<tr><td>服务运行时<br>Red 视角</td><td data-h="一 · 直接替代">Red 已有热更新和回滚，先检验原生路径。</td><td data-h="二 · 寻找反例">H3 需要证明变化被注入并可复现。沿用不变的黄金输出无法回答这件事。</td><td data-h="三 · 独立性">项目必须有权独立采用候选。隔离分支加外部校验可解决时，无须另建服务运行时。</td></tr>
+<tr><td>搜索框架<br>CO 视角</td><td data-h="一 · 直接替代">写一个 Benchmark 和 Gate，尝试直连已有执行函数。</td><td data-h="二 · 寻找反例"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/_execution.py#L1134-L1147">本地尝试接口</a>不能替设备收尾。宿主超时时，设备可能仍在执行。</td><td data-h="三 · 独立性">保留跨重试的<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_service_comparison.py#L191-L214">尝试恢复能力</a>。若单项目已有实现，直接接入。第三套搜索状态没有必要。</td></tr>
+<tr><td>使用团队<br>成本视角</td><td data-h="一 · 直接替代">团队要的是可采纳的补丁。原脚本能复核，就没有迁移理由。</td><td data-h="二 · 寻找反例">H3 有专项证据。DeepSeek <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/service-reuse-campaigns.md#L3-L8">单次尝试内复用服务</a>，不能证明跨轮热更新已经通用。</td><td data-h="三 · 独立性">可以独立保留可复测案例。其他团队若拿不到权重、补丁或原始产物，统一目录也不会带来复用。</td></tr>
+</tbody></table></div>
+<div class="verdict5">
+<div class="sectionLabel">下一步　/　90 天验证建议</div>
+<h3>让最好的直接适配方案做对照</h3>
+<p>先固定候选、参照、质量标准和设备预算。对照组允许使用完整的项目脚本、Red 原生能力或 CO 自定义 Gate。实验组只增加拟共享的执行、复测或案例模块。两组都计入初接、升级、定位故障和迁移成本。</p>
+<div class="steps5"><div><b>01　先验证安全与恢复</b><p>注入超时、重复回执、质量缺失和环境错配。记录误采纳、重复启动及未清理占用。出现关键误采纳或设备失控，先停止推广。</p></div><div><b>02　再让第二个团队接入</b><p>换入口，再升级一次任务协议。在相同质量下比较工程人时、改动模块数、重复设备卡时。按团队实际单价折算，计入维护共享模块的成本。</p></div><div><b>03　单独检验知识收益</b><p>在未见任务上配对开关历史案例。固定模型、搜索策略与预算，记录找到首个复测合格补丁的卡时、失败率和超预算样本。</p></div></div>
+<p class="conclude5"><b>决策规则</b>　相同可靠性下，只有第二个独立使用方带来的累计节省覆盖抽取与维护成本，才维护共享模块。若收益只来自某个任务，就只维护任务包。若直接接入同样便宜可靠，停止扩建公共层。连续跟踪 90 天内每项改动触及的模块数、老任务失效次数和恢复代价。三个月可维护性仍待实测。</p>
+</div></section><details id="native5"><summary>附录　现有 CLI 怎么演进　·　内核拆解、Bot 并行变更与本地验证</summary><p>下图只讨论原生 Harness 继续主持搜索的路径。图中的选择函数归原生入口。接入 CO-RSI 时由 CO 更新父代，直接使用 Red 时无需加载这个内核。下文的原型与代码统计用于说明变更范围，无法证明独立平台的收益。</p><figure class="panel floor4" id="architecture">
+<div class="bluehead"><h2 id="chartTitle">现有依赖与目标边界</h2><div class="chipset" role="group" aria-label="切换图示">
+<button data-view="code4" aria-controls="code4" aria-pressed="true">代码依赖</button>
+<button data-view="inside4" aria-controls="inside4" aria-pressed="false">内核拆解</button>
+<button data-view="timing4" aria-controls="timing4" aria-pressed="false">运行时序</button></div></div>
+<div id="code4">
+<div class="vis4">
+<div class="before4"><div class="sub4"><h3>现状 <span>两处耦合</span></h3><a href="#evidence4">实测 ↘</a></div>
+<svg xmlns="http://www.w3.org/2000/svg" class="draft4 " role="img" aria-label="现有源码。会话身份包含应用层知识工作流，沿导入链带入可选平台。结算函数同时负责 I/O 与选择。" viewBox="0 0 376 388"><defs><marker id="as4dep" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#506f80"/></marker><marker id="as4pin" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#ae6524"/></marker><marker id="as4go" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#137966"/></marker><marker id="as4ret" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#4d659d"/></marker></defs><rect x="4" y="5" width="368" height="52" rx="11" fill="#f2f6f8" stroke="#d5e2e8" /><text x="20" y="37" text-anchor="start" font-size="17" fill="#153747" font-weight="730" >Harness</text><text x="350" y="37" text-anchor="end" font-size="15" fill="#466374" font-weight="580" >_runtime.py  ·  会话身份</text><path d="M188 57V89" fill="none" stroke="#ae6524" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#as4pin)"/><text x="201" y="78" text-anchor="start" font-size="13" fill="#95531e" font-weight="590" >纳入计算</text><rect x="4" y="91" width="368" height="42" rx="11" fill="#fff" stroke="#dedfda" /><text x="188" y="117" text-anchor="middle" font-size="16" fill="#153747" font-weight="650" >Apps  /  session_knowledge.py</text><path d="M188 133V156" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#as4dep)"/><text x="202" y="150" text-anchor="start" font-size="13" fill="#466374" font-weight="500" >导入</text><rect x="4" y="158" width="368" height="41" rx="11" fill="#fff2df" stroke="#ebcda8" /><text x="188" y="184" text-anchor="middle" font-size="16" fill="#95531e" font-weight="690" >external_channels.py</text><path d="M188 199V211H87V228" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#as4dep)"/><path d="M188 211H276V228" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#as4dep)"/><rect x="4" y="230" width="166" height="39" rx="11" fill="#fff" stroke="#d4e2e5" /><text x="87" y="255" text-anchor="middle" font-size="15" fill="#466374" font-weight="600" >CANNBot</text><rect x="183" y="230" width="189" height="39" rx="11" fill="#fff2df" stroke="#ebcda8" /><text x="277.5" y="255" text-anchor="middle" font-size="15" fill="#95531e" font-weight="660" >MindIE  →  Worker</text><rect x="4" y="287" width="368" height="96" rx="11" fill="#fbf7f2" stroke="#e6dcd2" /><text x="20" y="314" text-anchor="start" font-size="16" fill="#153747" font-weight="700" >Harness  /  _settle()</text><text x="354" y="314" text-anchor="end" font-size="14" fill="#95531e" font-weight="560" >同一函数</text><rect x="15" y="330" width="81" height="36" rx="7" fill="#fff" stroke="#e7daca" /><text x="55.5" y="353" text-anchor="middle" font-size="14" fill="#153747" font-weight="605" >核验文件</text><path d="M96 348h13" fill="none" stroke="#ae6524" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#as4pin)"/><rect x="111" y="330" width="81" height="36" rx="7" fill="#fff" stroke="#e7daca" /><text x="151.5" y="353" text-anchor="middle" font-size="14" fill="#153747" font-weight="605" >调用评估</text><path d="M192 348h13" fill="none" stroke="#ae6524" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#as4pin)"/><rect x="208" y="330" width="59" height="36" rx="7" fill="#fff" stroke="#e7daca" /><text x="237.5" y="353" text-anchor="middle" font-size="14" fill="#95531e" font-weight="605" >选优</text><path d="M267 348h13" fill="none" stroke="#ae6524" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#as4pin)"/><rect x="282" y="330" width="79" height="36" rx="7" fill="#fff" stroke="#e7daca" /><text x="321.5" y="353" text-anchor="middle" font-size="14" fill="#153747" font-weight="605" >写记录</text></svg><p>没有用到 MindIE 的任务也会把它计入会话身份。选优时还要读取基线文件。</p></div>
+<div class="after4"><div class="sub4"><h3>目标 <span>由使用方定义接口</span></h3><div class="keys4"><i></i>可换实现<i></i>领域核心</div></div>
+<div class="mapwide4"><svg xmlns="http://www.w3.org/2000/svg" class="draft4 " role="img" aria-label="目标代码依赖。Apps 选择适配器。知识桥依赖 Knowledge 的版本接口和 Harness 的 Context 端口，执行适配器实现 Run，评测桥依赖 Benchmark 和 Assess。会话内核只依赖事实。" viewBox="0 0 792 388"><defs><marker id="goal4dep" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#506f80"/></marker><marker id="goal4pin" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#ae6524"/></marker><marker id="goal4go" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#137966"/></marker><marker id="goal4ret" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#4d659d"/></marker></defs><rect x="5" y="5" width="782" height="52" rx="11" fill="#eaf2f5" stroke="#cddfe4" /><text x="23" y="37" text-anchor="start" font-size="18" fill="#153747" font-weight="740" >Apps  /  装配入口</text><text x="767" y="37" text-anchor="end" font-size="16" fill="#466374" font-weight="560" >按任务选实现   ·   固定版本、配置与依赖</text><path d="M116 57V82" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><rect x="5" y="84" width="222" height="58" rx="11" fill="#edf3fd" stroke="#cbdcf3" /><text x="116" y="109" text-anchor="middle" font-size="17" fill="#365c94" font-weight="700" >知识适配器</text><text x="116" y="130" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >本地知识  /  MindIE</text><path d="M396 57V82" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><rect x="285" y="84" width="222" height="58" rx="11" fill="#edf3fd" stroke="#cbdcf3" /><text x="396" y="109" text-anchor="middle" font-size="17" fill="#365c94" font-weight="700" >运行适配器</text><text x="396" y="130" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >CPU  /  Box</text><path d="M676 57V82" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><rect x="565" y="84" width="222" height="58" rx="11" fill="#edf3fd" stroke="#cbdcf3" /><text x="676" y="109" text-anchor="middle" font-size="17" fill="#365c94" font-weight="700" >评测适配器</text><text x="676" y="130" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >TTS  /  MoE</text><rect x="5" y="184" width="168" height="199" rx="11" fill="#f0f8f5" stroke="#c4e3da" /><rect x="187" y="184" width="418" height="199" rx="11" fill="#ecf7f4" stroke="#beded4" /><rect x="619" y="184" width="168" height="199" rx="11" fill="#f0f8f5" stroke="#c4e3da" /><rect x="17" y="197" width="144" height="36" rx="8" fill="#fff" stroke="#93c8bb" /><text x="89" y="220" text-anchor="middle" font-size="15" fill="#086f60" font-weight="680" >版本读取接口</text><text x="89" y="275" text-anchor="middle" font-size="19" fill="#086f60" font-weight="760" >Knowledge</text><text x="89" y="302" text-anchor="middle" font-size="15" fill="#153747" font-weight="620" >版本与适用条件</text><text x="89" y="333" text-anchor="middle" font-size="14" fill="#466374" font-weight="500" >发布 · 退役</text><text x="89" y="356" text-anchor="middle" font-size="14" fill="#466374" font-weight="500" >保留历史版本</text><rect x="631" y="197" width="144" height="36" rx="8" fill="#fff" stroke="#93c8bb" /><text x="703" y="220" text-anchor="middle" font-size="15" fill="#086f60" font-weight="680" >任务评测接口</text><text x="703" y="275" text-anchor="middle" font-size="19" fill="#086f60" font-weight="760" >Benchmark</text><text x="703" y="302" text-anchor="middle" font-size="15" fill="#153747" font-weight="620" >任务与质量语义</text><text x="703" y="333" text-anchor="middle" font-size="14" fill="#466374" font-weight="500" >基线 · 终评</text><text x="703" y="356" text-anchor="middle" font-size="14" fill="#466374" font-weight="500" >输出判定事实</text><rect x="202" y="197" width="120" height="36" rx="8" fill="#fff" stroke="#93c8bb" /><text x="262" y="220" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >Context</text><rect x="336" y="197" width="120" height="36" rx="8" fill="#fff" stroke="#93c8bb" /><text x="396" y="220" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >Run</text><rect x="470" y="197" width="120" height="36" rx="8" fill="#fff" stroke="#93c8bb" /><text x="530" y="220" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >Assess</text><path d="M89 142V195" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><path d="M180 142V165H262V195" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><path d="M396 142V195" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><path d="M612 142V165H530V195" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><path d="M703 142V195" fill="none" stroke="#506f80" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4dep)"/><rect x="202" y="263" width="388" height="44" rx="8" fill="#fff" stroke="#a6cfc5" /><text x="396" y="291" text-anchor="middle" font-size="16" fill="#153747" font-weight="680" >Harness  /  会话协调器  ·  唯一提交入口</text><path d="M262 263V236" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4go)"/><path d="M396 263V236" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4go)"/><path d="M530 263V236" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4go)"/><path d="M396 307V328" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#goal4go)"/><rect x="202" y="330" width="388" height="40" rx="8" fill="#155e58" stroke="#155e58" /><text x="396" y="356" text-anchor="middle" font-size="15" fill="#fff" font-weight="640" >纯决策   ·   状态 × 已核实的事实 → 新状态</text></svg></div>
+<div class="compact4">
+<div class="assembly4"><b>Apps 装配</b>按任务选实现，固定版本和配置</div>
+<div class="branches4"><div>知识适配器<br><small>本地 / MindIE</small></div><div>执行适配器<br><small>CPU / Box</small></div><div>评测适配器<br><small>TTS / MoE</small></div></div>
+<div class="cports4"><div>Context</div><div>Run</div><div>Assess</div></div>
+<div class="assembly4"><b>↑　Harness 会话协调器　↑</b>依赖三个接口，独占会话写入</div>
+<div class="pure4">↓　纯决策 · 已核验的事实 → 新状态</div>
+<div class="friends4"><div>知识适配器 ↓<b>Knowledge</b>版本与适用条件</div><div>评测适配器 ↓<b>Benchmark</b>任务判定与质量</div></div></div>
+<p>Harness 定义 Context、Run、Assess。适配器实现接口，调用各自领域的公开能力。内层不导入 MindIE、Box 或具体任务。</p></div>
+</div>
+<div class="how4"><span><i>→</i> 实线指向代码依赖</span><span><i>⇢</i> 虚线表示纳入身份计算</span><span>左图只展开两处源码，右图为同一发行包内的目标结构。</span><button data-jump="inside4">拆开 _settle() →</button></div></div>
+<div id="inside4" hidden>
+<div class="pad4"><div class="sub4"><h3>一处切口 <span>候选是否替换当前最优</span></h3><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_state.py#L1085-L1176">现有 _settle() ↗</a></div>
+<div class="chain4"><div><small>01　协调器 · 读取</small><b>核验身份与产物</b>读取文件，确认候选、机制和基线身份</div><div><small>02　适配器 · 翻译</small><b>校验判定事实</b>把每种任务的规则归一为资格、分数或失败</div><div class="chosen4"><small>03　纯函数 · 选择</small><b>choose(state, facts)</b>只计算结果与原因，不接受目录、任务名或客户端</div><div><small>04　协调器 · 写入</small><b>提交一次决定</b>核对尝试与旧版本，记录选择，更新当前最优</div></div>
+<div class="compare4"><div><h3>内核需要知道什么？</h3>
+<pre><code>ref = best ?? measured_baseline
+if !eligible      → 保留原候选
+if !better(score, ref, direction) → 保留
+if same_as_baseline → 保留
+else              → 采用候选</code></pre><p>这是完成评测后的选择规则。发生基础设施失败时，协调器还要阻塞会话。没有可比较分数时，适配层必须区分合法缺分和无效判定。</p></div>
+<div><h3>为什么核心要认识配对统计？</h3><p>当前 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_state.py#L1115-L1131">_settle 第 1121 行</a> 需要认识 <code>project + paired</code>，才能接受不合格且无分数的结果。新增另一种无分数任务时，这里又要加分支。</p>
+<p><b>目标</b>　项目适配器验证配对统计是否允许缺分，输出“无资格”事实。其他类型缺分依旧拒绝。选择函数只认识几类已核实结果。新任务复用已有语义时，内核零改动。</p>
+<a href="#selection4">查看 232 组输入的对照结果 ↘</a></div></div></div>
+<div class="how4">内核只接受有效事实。身份、质量或证据校验仍然保留在提交之前。<button data-jump="timing4">看一次完整协作 →</button></div></div>
+<div id="timing4" hidden><div class="pad4">
+<div class="sub4"><h3>一次受管评测 <span>目标时序</span></h3><div class="keys4 seqKeys4">实线发起动作　虚线返回结果</div></div>
+<div class="timewide4"><svg xmlns="http://www.w3.org/2000/svg" class="draft4 " role="img" aria-label="运行时序。提议方获取限定版本的知识，Harness 持久化本次交付并绑定候选，执行器上交回执，Benchmark 判定，Harness 提交本次状态。知识库收到带适用条件的新候选经验。" viewBox="0 0 1140 417"><defs><marker id="sq4dep" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#506f80"/></marker><marker id="sq4pin" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#ae6524"/></marker><marker id="sq4go" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#137966"/></marker><marker id="sq4ret" markerWidth="7" markerHeight="7" refX="6.2" refY="3.5" orient="auto"><path d="M0 0L6.5 3.5L0 7Z" fill="#4d659d"/></marker></defs><rect x="11" y="4" width="198" height="54" rx="11" fill="#f3f7f8" stroke="#d4e2e5" /><text x="110" y="27" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >搜索器 / 人</text><text x="110" y="48" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >提出候选</text><path d="M110 58V408" stroke="#bdcfd3" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="230" y="4" width="198" height="54" rx="11" fill="#edf3fd" stroke="#d4e2e5" /><text x="329" y="27" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >Knowledge</text><text x="329" y="48" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >发布版本</text><path d="M329 58V408" stroke="#bdcfd3" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="471" y="4" width="198" height="54" rx="11" fill="#def4ec" stroke="#d4e2e5" /><text x="570" y="27" text-anchor="middle" font-size="16" fill="#086f60" font-weight="700" >Harness</text><text x="570" y="48" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >管理会话</text><path d="M570 58V408" stroke="#bdcfd3" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="713" y="4" width="198" height="54" rx="11" fill="#edf3fd" stroke="#d4e2e5" /><text x="812" y="27" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >运行器</text><text x="812" y="48" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >执行已绑定尝试</text><path d="M812 58V408" stroke="#bdcfd3" stroke-width="1.5" stroke-dasharray="4 4"/><rect x="931" y="4" width="198" height="54" rx="11" fill="#f3f7f8" stroke="#d4e2e5" /><text x="1030" y="27" text-anchor="middle" font-size="16" fill="#153747" font-weight="700" >Benchmark</text><text x="1030" y="48" text-anchor="middle" font-size="14" fill="#466374" font-weight="490" >判定任务质量</text><path d="M1030 58V408" stroke="#bdcfd3" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M110 89H568" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="340" y="81" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >①  请求任务上下文</text><path d="M570 120H331" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="449.5" y="112" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >②  环境与版本范围</text><path d="M329 151H568" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#sq4ret)"/><text x="449.5" y="143" text-anchor="middle" font-size="14" fill="#365c94" font-weight="600" >③  交付快照 / 明确拒绝</text><path d="M570 182H112" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#sq4ret)"/><text x="340" y="174" text-anchor="middle" font-size="14" fill="#365c94" font-weight="600" >④  记录回执，返回允许使用的内容</text><path d="M110 213H568" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="340" y="205" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >⑤  提交候选，引用本次交付记录</text><path d="M570 244H810" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="691" y="236" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >⑥  执行已冻结的候选</text><path d="M812 275H572" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#sq4ret)"/><text x="691" y="267" text-anchor="middle" font-size="14" fill="#365c94" font-weight="600" >⑦  回执、耗时与产物</text><path d="M570 306H1028" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="800" y="298" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >⑧  请求任务判定，附本次测量与基线</text><path d="M1030 337H572" fill="none" stroke="#4d659d" stroke-width="1.75" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#sq4ret)"/><text x="800" y="329" text-anchor="middle" font-size="14" fill="#365c94" font-weight="600" >⑨  质量、资格与分数</text><rect x="427" y="347" width="286" height="33" rx="8" fill="#e3f2ec" stroke="#a6cfc5" /><text x="570" y="369" text-anchor="middle" font-size="14" fill="#153747" font-weight="680" >⑩  核对尝试身份，提交一次状态变化</text><path d="M570 405H331" fill="none" stroke="#137966" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#sq4go)"/><text x="449.5" y="397" text-anchor="middle" font-size="14" fill="#086f60" font-weight="600" >⑪  提交经验草稿与证据引用</text><rect x="13" y="262" width="399" height="106" rx="11" fill="#f6fafb" stroke="#dbe6e8" /><text x="32" y="288" text-anchor="start" font-size="16" fill="#153747" font-weight="700" >交付与学习是两次独立决定</text><text x="32" y="316" text-anchor="start" font-size="15" fill="#466374" font-weight="510" >交付记录固定本轮看到的字节或拒绝原因。</text><text x="32" y="342" text-anchor="start" font-size="15" fill="#466374" font-weight="510" >新经验须由 Knowledge 决定何时生效。</text><rect x="741" y="86" width="387" height="112" rx="11" fill="#f6fafb" stroke="#dbe6e8" /><text x="761" y="113" text-anchor="start" font-size="15" fill="#153747" font-weight="700" >重试沿用尝试标识，旧回执不能覆盖新结果</text><text x="761" y="143" text-anchor="start" font-size="15" fill="#466374" font-weight="510" >会话只接纳匹配的候选、环境与版本。</text><text x="761" y="169" text-anchor="start" font-size="15" fill="#466374" font-weight="510" >资格通过后，再由内核判断是否替换当前最优。</text></svg></div>
+<ol class="timelist4"><li>搜索器向 Harness 请求本次任务上下文。</li><li>Knowledge 按版本与环境返回知识快照或拒绝。Harness 固定交付记录，再返回允许使用的内容。</li><li>搜索器提交候选并引用本次交付。运行器只执行固定的候选，返回耗时与产物。</li><li>Benchmark 按基线与质量协议判定。Harness 核对尝试身份，运行选择函数，提交一次。</li><li>Knowledge 接收经验草稿和证据引用，独立决定是否发布，旧会话保持原样。</li></ol></div>
+<div class="how4">这里的箭头表示运行消息。运行器只能交回本次产物，知识源不能覆盖本轮选择。<a href="#archive">查看顺序评测案例 ↘</a></div></div></figure>
+<section id="parallel"><div class="sectionLabel">01　/　并行开发　·　目标行为推演</div>
+<h2>让高频变化留在各自的实现包里</h2>
+<p class="lead">假设四个 Bot 在同一工作区修改已有实现。点选任意组合，观察它们会改到哪些代码，以及哪些旧会话仍需要这些代码的旧版本。下表是设计预期，未在产品中上线。</p>
+<div class="panel parallel4">
+<div id="workers4" role="group" aria-label="选择并行开发任务，可多选">
+<button aria-pressed="true" data-bot="0"><span>Bot A<i></i></span><b>调整 MindIE 查询策略</b><small>知识适配器　/　Context</small></button><button aria-pressed="true" data-bot="1"><span>Bot B<i></i></span><b>修改 Box 启动参数</b><small>运行适配器　/　Run</small></button><button aria-pressed="true" data-bot="2"><span>Bot C<i></i></span><b>升级 TTS 音色判定</b><small>任务评测包　/　Assess</small></button><button aria-pressed="false" data-bot="3"><span>Bot D<i></i></span><b>允许同分替换最优</b><small>会话选择规则　/　choose</small></button>
+</div>
+<div class="impact4" aria-live="polite">
+<div class="reach4"><h3>需要修改的代码</h3>
+<div class="changes4"><div id="unit0"><small>知识实现</small><code>mindie/rank</code><b></b></div><div id="unit1"><small>运行实现</small><code>box/launch</code><b></b></div><div id="unit2"><small>质量规则</small><code>tts/quality</code><b></b></div><div id="unit3"><small>会话内核</small><code>session/choose</code><b></b></div></div>
+<div id="explain4"></div></div>
+<div class="sessions4"><h3>受影响的旧会话 <span id="count4"></span></h3>
+<div class="s4"><div><b>会话 01</b><span>本地知识 · CPU · 合成任务</span></div><strong id="need0"></strong></div>
+<div class="s4"><div><b>会话 02</b><span>MindIE · Box · MoE</span></div><strong id="need1"></strong></div>
+<div class="s4"><div><b>会话 03</b><span>本地知识 · Box · TTS</span></div><strong id="need2"></strong></div>
+<p>示意组合仅描述依赖。标记字母指出需保留的旧实现。若旧制品不可用，会话应明确停止。不能静默用新版继续。</p></div>
+</div>
+<div class="how4"><b>推演假设</b>　A、B、C 维持原端口的语义，且无额外共享依赖。D 改共同的胜出规则。实际影响按完整传递依赖、配置和制品指纹求交集。<button id="reset4">恢复 A + B + C</button></div></div>
+<div class="twocol4"><article><h3>换实现，不增加公共分支</h3><p>以新知识源为例。实现包自带版本和入口声明，Apps 按指定标识装配。适配器把结果转换为固定的交付回执。会话内核不增加 <code>if source == …</code>，也不用认识新平台的错误码。</p><p>每次运行固定自己的依赖清单。新任务可选新版，旧任务从保留的制品恢复。必须把实际读取的模型、原生库和配置也纳入绑定，不能靠导入列表猜全。</p></article>
+<article><h3>换语义，显式承认影响范围</h3><p>若只增加拒绝原因，保留 <code>permission_denied</code> 并附加详情即可。若改成“没拿到知识也自动当作已使用”，会同时改变交付事实和决策含义，需升级协议并处理旧读者。</p><p>协议只描述必要事实，原始细节保留在所属模块。共享一个可随意增加字段的全局对象，仍会让所有 Bot 围着同一份结构改。</p></article></div>
+<details class="physical4"><summary>代码放在哪里　·　新增一个知识源，为什么其他 Bot 不必改同一个文件</summary>
+<p>以下给出建议的文件布局。端口归需要这些能力的 Harness，平台细节留在实现包。示例沿用现有分工，具体文件名是提案。</p>
+<div class="file4"><div><b>Bot A 只新增自己的目录</b>
+<pre><code>apps/integrations/source_x/
+├── provider.toml   入口、协议版本、依赖
+├── adapter.py      实现 Context
+└── client.py       平台 SDK 与错误码</code></pre>
+<p>Bot B 同时新增运行器时，提交另一份声明和自己的实现。公共入口、聚合导出和全局枚举都无需增加平台名。</p></div>
+<div><b>装配器与会话内核保持原样</b>
+<pre><code>apps/workflows/compose.py   按标识装配
+harness/session/ports.py    定义所需的接口
+harness/session/runner.py   调用接口并提交
+harness/session/choose.py   只接受事实</code></pre>
+<p>入口按标识读取指定声明，加载匹配版本。适配器把平台异常转成已有拒绝类型和可选详情，不向内核传递客户端或可写会话对象。</p></div></div>
+<div class="scope4"><b>只装配选中的代码</b><ol>
+<li>新会话指定来源和版本。按名称定位声明，核对接口版本与内容摘要。未选中的实现不导入。各个声明随自己的包分发，不需要逐项编辑公共列表。</li>
+<li>按解析结果固定依赖、环境、数据和制品，生成会话专属的只读清单。启动环境只挂载其中的实现。新版本另存，旧内容按摘要寻址。若缺少旧制品或当前权限已撤销，明确停止恢复。</li>
+<li>运行器只拿任务输入和产物目录，不能拿到会话写句柄。Harness 核对回执后提交。若多个 Bot 修改相同协议或内核，仍需处理兼容性，目录分开解决不了语义变化。</li></ol></div>
+<p><b>短期原型的限制</b>　下方试验用一份 <code>_session_binding.py</code> 表示一种静态装配，用来验证影响范围。若每次接入都手改这份文件，它本身会重新成为共同修改点。</p></details>
+<details><summary>再拆一层　·　接口归谁，谁能写入，什么必须固定</summary>
+<p>以下是建议的内部接口。可在现有发行包内实现，不要求拆成多个服务。每个边界独立版本化，接口由调用方按需要声明。</p>
+<div class="table4"><table><thead><tr><th>边界</th><th>最小输入与返回事实</th><th>写入所有权与变化范围</th></tr></thead><tbody>
+<tr><td>Apps 装配</td><td data-h="输入 / 输出">任务、配置、能力标识 → 绑定清单与实现实例</td><td data-h="写入范围">只负责解析与构造。实现版本、配置摘要、依赖制品随计划固化。公共装配器不按平台写分支。</td></tr>
+<tr><td>Context</td><td data-h="输入 / 输出">范围、版本、查询 → 交付快照引用、摘要或拒绝</td><td data-h="写入范围">Knowledge 管发布、退役与可见性。Harness 固定本轮实际交付。禁止留存时只记允许的拒绝信息。</td></tr>
+<tr><td>Run</td><td data-h="输入 / 输出">尝试标识、候选摘要、环境、限额 → 产物引用、花费、执行状态</td><td data-h="写入范围">执行器只写本次尝试的产物。不能访问会话写入口。强隔离还需独立进程、只读输入和受限挂载。</td></tr>
+<tr><td>Assess</td><td data-h="输入 / 输出">任务版本、参照、测量证据 → 可比较分数、无资格或失败</td><td data-h="写入范围">Benchmark 负责内置题目的质量规则和终评。项目模式由其评测协议适配。换阈值需新评测版本，不跨版本混排。</td></tr>
+<tr><td>Harness 内核</td><td data-h="输入 / 输出">已固定的计划、当前状态、核实后的事实 → 新状态与选择理由</td><td data-h="写入范围">协调器是会话唯一写者。按尝试标识去重，提交时校验前一版本。重复回执复用原结果，过期回执拒绝，外部执行不承诺只发生一次。</td></tr>
+</tbody></table></div>
+<p><b>两种并行要分开。</b> 代码依赖决定开发时改哪些包。运行时，独立会话各自推进，同一会话可以并行计算但必须按计划提交。只靠 Python 接口不能阻止任意代码越界写文件。</p></details>
+</section><section id="evidence4"><div class="sectionLabel">02　/　本地对照　·　CPU 合成任务</div>
+<h2>只给 MindIE 加一行注释，旧任务还能继续吗？</h2>
+<p class="lead">用同一份源码的三种装配分别创建新会话，修改 <code>mindie/_windows_worker.py</code>，再执行查询与下一轮。三组都保留原有身份校验，均未更改已创建的计划。</p>
+<div class="panel result4"><div class="barset4">
+<div class="build4 "><div><b>原始代码</b><small>既有依赖集合</small></div><div class="meter4"><div><b>199</b> 个文件计入运行时身份</div><div class="rail4"><i></i><s></s></div></div><div class="out4"><span>status <b>拒绝</b></span><span>round <b>拒绝</b></span></div></div><div class="build4 local4"><div><b>本地装配原型</b><small>只绑定本地通道</small></div><div class="meter4"><div><b>186</b> 个文件计入运行时身份</div><div class="rail4"><i></i><em></em></div></div><div class="out4"><span>status <b>通过</b></span><span>round <b>通过</b></span></div></div><div class="build4 "><div><b>外部装配原型</b><small>绑定两个外部通道</small></div><div class="meter4"><div><b>200</b> 个文件计入运行时身份</div><div class="rail4"><i></i><s></s><em></em></div></div><div class="out4"><span>status <b>拒绝</b></span><span>round <b>拒绝</b></span></div></div>
+<div class="how4"><span class="lg4">185 个共同路径</span><span class="lg4 opt4">14 个外部集成文件</span><span class="lg4 bind4">1 个新增绑定文件</span><span>原始与原型中部分同名文件的内容不同。</span></div>
+</div><aside><span class="whiteEyebrow4">反向验证</span><h3>三个版本都拒绝了核心变化</h3><p>给 <code>harness/records/evidence.py</code> 加同样的注释，三个版本的查询都被拒绝。两个原型修改自己的绑定文件也被拒绝。</p><p>本地版的变化在于依赖集合。未绑定通道的变化不会使这个会话失效，已绑定代码仍然受保护。</p></aside></div>
+<details><summary>展开复现路径　·　为什么一个没加载的文件也会影响会话</summary>
+<p>在 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_runtime.py#L16-L75">_runtime.py</a> 中，<code>session_knowledge</code> 被列为身份计算的起点之一。静态导入分析会沿着 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/workflows/session_knowledge.py#L8">session_knowledge</a> → <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/integrations/external_channels.py#L108-L120">external_channels</a> → <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/integrations/mindie/navigation.py#L49">mindie.navigation</a> → <code>_windows_worker</code> 收集依赖。这里是<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_runtime.py#L82-L123">过滤后的静态集合</a>，原始 CLI 进程的 <code>sys.modules</code> 没有加载该 worker。</p>
+<ol><li>用<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/tests/apps/test_optimization_session.py#L26-L75">仓内合成任务夹具</a>启动内置题目会话，保存 <code>plan.json</code> 字节与 <code>runtime_identity</code> 键。先检查原始 <code>status</code> 成功。</li>
+<li>每次只在目标文件末尾加 <code># documentation only</code>，分别启动新进程执行 <code>benchmarks session status</code>，对 worker 还执行 <code>round</code>。退出码 2 且含 <code>Optimization runtime changed</code> 记为拒绝，0 记为通过。每项还原后再换文件。原版改 CLI 参数文件时查询成功，改 worker 被拒绝。还原后下一轮成功。</li>
+<li>原型在 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/workflows/session.py#L68-L89">session.py</a> 和 <code>session_knowledge.py</code> 改用同一 <code>_session_binding.py</code>。本地实现明确拒绝调用外部源，另一实现导入现有 MindIE 与 CANNBot。两个副本分别创建新计划并重复上面的操作。</li></ol>
+<p><b>结论范围</b>　这验证了<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_session.py#L451-L460">该会话入口</a>的一个装配切口。外部版仅包含通道代码，未调用外部服务。尚未实现按会话动态选包、旧制品恢复、单独隔离两种外部源或 Box，也未验证真实设备表现。按需装配必须显式覆盖延迟加载的代码与数据。</p></details>
+<div class="pick4 panel" id="selection4"><div class="picktext4"><div class="sectionLabel">第二个切口　/　候选选择</div><h3>把选择规则移出文件读写，结果会变吗？</h3><p>用临时纯函数与原始 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_state.py#L1143-L1176">_settle()</a> 对照，逐项比较选择原因、选择前后的最优分数和是否阻塞。四项在所测输入上全部一致。</p><button data-jump="inside4">查看内核输入与输出 ↑</button></div>
+<div class="match4"><div><b>232 <small>/ 232</small></b> 组一致</div>
+<div class="part4" role="img" aria-label="104 组无资格，80 组没有更好，24 组与基线相同，24 组采用"><i></i><i></i><i></i><i></i></div>
+<div class="labels4"><span>无资格 <b>104</b></span><span>没有更好 <b>80</b></span><span>与基线相同 <b>24</b></span><span>采用 <b>24</b></span></div><p>输入为人工枚举，分布不代表真实优化成功率。</p></div></div>
+<details><summary>展开 232 组的构造与对照代码　·　只验证决策子集</summary>
+<p>2 个优化方向 × 2 种已有最优值 × 2 种候选身份（与基线相同或不同） ×（14 个普通场景 + 15 个项目配对场景）。基础场景包含 4 个分数 × 3 种资格表示、候选失败、基础设施失败。配对场景另含无资格且无分数。基线分数固定为 100。</p>
+<p>真实函数使用替代的文件加载、身份、文件摘要、评测数据和发布操作。未覆盖终评、非法输入、恢复或并发写入。比较只涉及上述四项，无法证明全函数等价。可在固定快照的开发环境中用以下脚本复核。</p>
+<pre class="py4" tabindex="0"><code>from itertools import product
+from pathlib import Path
+from collections import Counter
+from unittest.mock import patch
+from inferrsi.harness.manager import _state as s
+# Use InferRSI source snapshot 47c8b60d.
+# Alternative proposed reducer for already validated inputs. No import of a concrete adapter.
+def choose(direction, best, baseline, status, eligible, score, same):
+    reference = (baseline if status=="completed" else None) if best is None else best
+    if status!="completed" or not eligible: reason="not_eligible"
+    elif (score &gt;= reference if direction=="minimize" else score &lt;= reference): reason="not_better_than_best"
+    elif same: reason="baseline_identity"
+    else: reason="adopted"
+    return reason,reference,score if reason=="adopted" else reference,status=="infrastructure_failure"
+def verify():
+    counts=Counter()
+    outcomes=[]
+    with patch.object(s,"_load",lambda *args:None),patch.object(s,"sha256",lambda f:"hash-execution"),patch.object(s,"_publish_attempt",lambda *args: args[-1]):
+        for direction,best,same,profile in product(("minimize","maximize"),(None,90),(False,True),("task","paired")):
+            cases=[("completed",ok,val) for ok,val in product((True,False,None),(80,90,100,120))]
+            cases.extend([(st,False,None) for st in ("candidate_failure","infrastructure_failure")])
+            if profile=="paired":cases.append(("completed",False,None))
+            for status,eligible,score in cases:
+                source={"status":status,"score":score,"baseline_score":100}
+                if eligible is not None: source["eligible"]=eligible
+                plan={"candidate_name":"trial.py","baseline_path":"reference.py","task_source":"project" if profile=="paired" else "packaged","evaluation_settings":{"decision":profile},"selection":{"direction":direction,"metric":"cost"}}
+                state={"best":{"score":best},"state":"active","rounds":[]}
+                attempt={"kind":"round","path":"rnd","candidate_id":"c1","candidate_sha256":"1"*64}
+                execution={"status":"completed","returncode":0}
+                def identity(p):
+                    return "1"*64 if same or p.name=="trial.py" else "2"*64
+                with patch.object(s.candidates,"identity",identity):
+                    result=s._settle(Path('store'),plan,state,attempt,execution,lambda *args:dict(source))
+                assert result['assessment']['status']==status,(source,result)
+                choice=result['selection']
+                expected=(choice['outcome'],choice['best_score_before'],result['best_after']['score'],state['state']=="blocked")
+                pure=choose(direction,best,100,status,True if eligible is None else eligible,score,same)
+                assert pure==expected,(expected,pure,profile,source)
+                counts[expected[0]]+=1
+                outcomes.append([direction,best,same,profile,status,eligible,score,*expected])
+    print(len(outcomes),counts)
+
+if __name__=='__main__':verify()
+</code></pre></details>
+<details><summary>补充反例　·　旧版知识回执与命令入口的历史回放</summary><div class="evidence">
+<div><h3>知识回执　·　旧读者能否继续工作</h3>
+<p>模拟 Bot A 在 Reader 和 Harness 增加第七种拒绝状态。Bot B 新增摘要，复制原来的六种状态。摘要是实验替身，现有产品没有这段新增逻辑。</p>
+<div class="probe"><div><span>同一份禁止留存的知识</span><b>实测结果</b></div>
+<div><span>A 单独运行，更新两端枚举</span><b>能保存与回读</b></div>
+<div><span>B 单独运行，读取原记录</span><b>能生成摘要</b></div>
+<div><span>A + B，写入第七种状态</span><b class="bad">摘要失败，旧版拒读</b></div>
+<div><span>A 改用附加原因，再组合 B</span><b>摘要和旧版均能读取</b></div></div>
+<p>仅细分原因时，原有 <code>permission_denied</code> 加上 <code>reason</code> 已足够。回读保留诊断细节，正文为零，引用仍被拒绝。<b>无需重写 Reader。</b></p></div>
+<div><h3>命令入口　·　共改是否意味着冲突</h3>
+<p>14 天内，18 次主干提交同时改到参数解析 <code>parser()</code> 和命令分派 <code>main()</code>。两两配对，尝试把两份补丁分别应用到较早提交的父版本。</p>
+<div class="counts"><div><b>153</b><span>对候选补丁</span></div><div><b>61</b><span>对可同基线重放</span></div><div><b>0 / 61</b><span>出现文本冲突</span></div></div>
+<div class="split3" role="img" aria-label="153 对中 61 对可回放且无文本冲突，92 对无法按此方法比较"><span></span><span></span></div>
+<div class="key3"><b>61 对合并干净</b><span>92 对无法回放，结果未知</span></div>
+<p>两个文件的补丁在可重放样本中都能自动合并。样本经过筛选，未覆盖真实并发。<b>没有足够证据支持重写注册机制。</b></p>
+</div></div>
+<details class="details90"><summary>实验复核　·　10 个本地用例、代码位置与证据范围</summary>
+<p><b>5 个回执用例</b>　沿用<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/tests/apps/test_optimization_session.py#L2781-L2845">会话测试夹具</a>，在临时进程中调整 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/knowledge/atomic/reader.py#L37-L45">Reader 的拒绝回执</a>。原拒绝有效、仅改状态被拒、附加原因可回读、拒绝夹带正文被拒、正常交付仍可读。通过 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/records/atomic_capture.py#L13-L52">保存校验</a>、<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/records/atomic_capture.py#L64-L83">回读校验</a>与会话引用检查观察结果。</p>
+<p><b>4 个组合用例</b>　分别运行四组变体。A 同时调整生产端和保存端白名单，B 用原白名单构造摘要。恢复原白名单后再验证存档，模拟旧读者。失败指预期捕获的错误。这里验证了同一进程的接口行为，尚未安装两个实际版本做重启或回滚实验。</p>
+<p><b>1 个判定用例</b>　同一声明的两个范围分别给出 PASS 与 INCONCLUSIVE。交换顺序仍能选对，缺失和重复均报错。<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/storage/result.py#L300-L316">按声明和验证范围选取</a>已经存在。<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/delivery/projection.py#L13-L31">展示透传</a>通过源码核对。十个临时用例均符合预期。</p>
+<p><b>仍需新约束的地方</b>　诊断字段不能参与授权、执行或判定分支。不能靠建议约束后续代码，目标是在合并检查中对同一输入添加、删去和替换诊断值，逐项比较交付字节、引用资格和正式结论。任一变化都要求改走协议升级。</p>
+</details>
+<details class="details90"><summary>历史回放　·　14 天提交分布与 92 对无法重放的处理</summary>
+<p>2026 年 11 月 28 日至 12 月 11 日，第一父链共 269 次提交，包含人工与自动化贡献。Git 无法还原同时工作的 Bot 数量。</p>
+<div class="evidence hist3"><div><h3>多个功能反复修改相同入口</h3>
+<div class="counts"><div><b>189</b><span>次修改 Python 源码</span></div><div><b>59</b><span>次涉及多个源码目录</span></div><div><b>54</b><span>次触及下列任一文件</span></div></div>
+<div class="rowbar"><code>cli/arguments.py</code><div class="rail"><i style="width:100%"></i></div><b>36</b></div>
+<div class="rowbar"><code>cli/__init__.py</code><div class="rail"><i style="width:91.667%"></i></div><b>33</b></div>
+<div class="rowbar"><code>manager/_state.py</code><div class="rail"><i style="width:72.222%"></i></div><b>26</b></div>
+</div>
+<div><h3>对每一对补丁做相同检查</h3>
+<p>仅取 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/cli/arguments.py#L1242-L1248">arguments.py</a> 与 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/cli/__init__.py#L1479-L1491">__init__.py</a> 两个文件相对第一父提交的完整差异，保留三行上下文。在临时目录对同一基线分别应用两份补丁。较晚补丁不能直接应用的 92 对不作判定。</p>
+<p>对其余 61 对逐文件交换双方顺序，双向执行 Git 三方文本合并。样本有重复提交，未检验功能、完整依赖或真实协作成本。早期基线也可能排除依赖后来改动的补丁，不能把 0 / 61 外推为全仓冲突率。</p></div></div>
+<p>按北京时间，以 <a href="https://github.com/InferMatrixLab/InferRSI/commit/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5">47c8b60d</a> 为终点向前统计 14 个完整日。按提交者时间筛选第一父链，每次相对第一父提交计算变更。源代码范围为 <code>src/inferrsi/**/*.py</code>，包括题包与知识资源中的 Python 文件。按 apps、benchmark、box、contracts、harness、knowledge 六个顶层目录分类，这些目录并非六个架构核心。提交数不等同于 PR 数或独立需求数。</p>
+<p>59 / 189 跨至少两个目录，39 次同时涉及 Apps 与 Harness。前后两周的跨目录比例分别为 26 / 78 和 33 / 111，不能据此认定耦合在持续恶化。三文件的触及次数按提交去重后为 54，条形以最频繁文件的 36 次为上限。函数同时变化按非空新增行区间与提交后函数定义的语法树范围相交计算，不含纯删除。样例见 <a href="https://github.com/InferMatrixLab/InferRSI/pull/1124">#1124</a>、<a href="https://github.com/InferMatrixLab/InferRSI/pull/1309">#1309</a>、<a href="https://github.com/InferMatrixLab/InferRSI/pull/1247">#1247</a>。</p>
+</details>
+</details>
+</section></details><details id="archive"><summary>附录　目标行为推演 · 受管顺序评测与知识协作</summary>
+<p>这是一次业务流程如何遵守职责边界的例子。推演仅展示目标行为，未运行设备实验。</p>
+<details><summary>哪些信息应长期稳定？用一条证据链连接任务、候选、尝试与结论</summary>
+<p><b>任务。</b> 每次优化先固定任务、基线 A、允许的改动、评测规则和总预算。换了会影响可比性的条件，就显式刷新参照或另开实验，避免在同一组成绩中混用。</p>
+<p><b>候选。</b> 一个冻结版本对应一份代码快照。保留编辑起点、比较父本、差分、参照批次和知识决定。交付过的知识可追查具体版本与内容，未使用时保留原因。</p>
+<p><b>尝试。</b> 一个候选可有多次尝试，重试保留前次事实。每次记录实际加载版本、环境、花费、测量和资源清理结果。恢复时按原身份查询，避免重复执行或重复计费。</p>
+<p><b>结论。</b> 执行记录回答“发生了什么”，判定回答“有没有达标”，Manager 的结算回答“下一轮从谁开始”。终评独立留证，Dashboard 只读。发布知识时引用原始证据，不修改历史结论。</p>
+<p>优先沿用现有任务、会话和尝试记录及其版本引用。以上是必须能回答的问题，无需为每项新设服务或共享数据类型。</p></details>
+<section id="round">
+<div class="number">01 / 顺序项目</div><h2>当 C 落选，D 应该从哪里开始？</h2>
+<p class="lead">初始场景里 A 是固定基线，B 已胜出，C 已完成评测且落选。D 即将提交。切换下面的条件，观察哪一步拦住 D。推演采用拟议规则，假定预算和质量门槛均已满足。</p>
+<div class="panel lab">
+<div class="controls">
+<h3>提交候选 D</h3>
+<div class="preset"><button data-preset="origin">残留 C 改动</button><button data-preset="old">旧收据</button><button data-preset="pass">正常晋升</button></div>
+<label>上一轮<select id="slot"><option value="ready">C 已结算，胜者为 B</option><option value="pending">C 仍在执行</option></select></label>
+<label>编辑起点<select id="origin"><option value="c">沿用落选 C 的工作区</option><option value="b">从已验证的 B 快照创建</option><option value="u">仅声明父本为 B</option></select></label>
+<label>知识决定<select id="receipt"><option value="fresh">使用本轮已核验的交付</option><option value="old">仅引用参照刷新前的收据</option><option value="skip">策略允许，说明理由后不用</option></select></label>
+<label>执行证据<select id="proof"><option value="valid">加载一致，参照有效</option><option value="mismatch">加载版本与冻结值不同</option><option value="drift">短检显示参照漂移</option></select></label>
+<label>测量结论<select id="verdict"><option value="gain">严格胜过 B，满足 A 约束</option><option value="flat">与 B 持平</option><option value="loss">违反 A 的累计约束</option></select></label>
+</div>
+<div class="trace" aria-live="polite" aria-atomic="true">
+<svg viewBox="0 0 542 147" role="img" aria-label="上排是提交顺序，下排是胜者演进。C 落选后胜者仍为 B。">
+<defs><marker id="next" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L6 3.5L0 7Z" fill="#70929a"/></marker></defs>
+<g font-size="16" font-weight="620" fill="#385862"><text x="0" y="43">提交顺序</text><text x="0" y="122">当前胜者</text></g>
+<g fill="none" stroke="#70929a" stroke-width="2" marker-end="url(#next)"><path d="M144 37H222"/><path d="M270 37H348"/><path id="dpath" d="M396 37H474"/><path d="M144 116H222"/><path d="M270 116H348"/><path id="wpath" d="M396 116H474"/></g>
+<g text-anchor="middle" font-size="18" font-weight="700"><g id="tracecells"></g></g>
+<g text-anchor="middle" font-size="14" fill="#526974"><text x="120" y="78">基线</text><text x="246" y="78">胜出</text><text id="cstate" x="372" y="78">落选</text><text id="dstate" x="498" y="78">阻断</text></g>
+</svg>
+<div id="checks" class="checks"></div>
+<div class="result" id="result"><h3 id="why"></h3><p id="how"></p></div>
+</div></div>
+<details><summary>怎样证明 D 真的来自 B？如何处理重试、漂移与并行搜索？</summary>
+<p><b>先锁定编辑起点。</b> Manager 以会话、参照批次、轮次、胜者版本签发一次编辑权限，在空工作区核对 B 的内容摘要。提交时从 B 重放差分，核对候选摘要，再核对实际加载内容。有意复用 C 的片段应申明来源，按 B 上的新改动重评。仅有最终差分无法证明作者未手工复制 C。</p>
+<p><b>再做唯一结算。</b> 由 Harness 校验仍然有效的轮次与胜者版本，把评测结论和胜者变化一并提交。重复请求返回原结论，过期写入拒绝，故障恢复先核对已执行的尝试和预算。正在运行的设备任务不能因重试被重复派发。</p>
+<p><b>参照失效时停止晋升。</b> 常规刷新重测 A 和不同于 A 的胜者，重新诊断并重核引用，再取得本批次的新胜者。通常终评独立复测胜者，对照它胜出时的父本及 A。现有顺序模式保留一个例外，末轮后若终评因参照问题被阻断，首次成功刷新后可在轮次预算耗尽时直接重试终评，按新 A 判定。详见<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/optimization-workflow-unification.md#default-sequential-evaluation">现行规则</a>。</p>
+<p><b>并行搜索属于另一种策略。</b> 严格 A → B → C → D 针对受管顺序项目。允许并行的实验可以产生多条探索分支，各分支固定来源与花费。进入正式比较前，须按当前协议校验，过期结果不可直接覆盖胜者。</p>
+</details>
+</section>
+
+<section id="learning">
+<div class="number">02 / 跨任务学习</div><h2>知识库升级了，怎样知道优化器也进步了？</h2>
+<p class="lead">一次任务里 D 通过终评，证明这次交付有效。要归因给知识或策略，需要在另一组未参与开发的任务上做配对实验。</p>
+<div class="panel measure">
+<div class="north"><h3>建议主指标 · 有效交付率</h3>
+<div class="formula"><span>预算内独立复测通过且达标的任务数</span><span>预先登记的全部任务数</span></div>
+<p>单个任务在每组只计一次。超时、失败和证据不足单列原因，仍留在分母中。预先冻结质量门槛、最小有效收益、噪声处理和每项任务的预算。</p></div>
+<div class="experiment"><h3>两组对照，回答不同的问题</h3><ol>
+<li><strong>接入知识是否有用？</strong> 固定 Agent、模型、任务、设备、策略与预算，按任务配对比较知识关闭和开启。固定随机种子集合，平衡测试先后顺序。</li>
+<li><strong>新版是否更好？</strong> 同一条件下比较旧版与新版知识。评估策略变化时固定知识版本。留出集保持隔离，优化期间只从开发集提炼经验。</li>
+<li><strong>何时推广？</strong> 按任务报告配对差值与不确定性，同时看加速幅度、质量回退、设备时长与模型成本。提前约定改善门槛和成本上限，证据不足就保留旧版。</li></ol></div>
+</div>
+</section></details>
+<footer><b>InferRSI　/　架构决策讨论稿</b><div class="links"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/README.md">项目说明 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/architecture.md">现有架构 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/contracts/current-design.md">接口设计 ↗</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/optimization-workflow-unification.md">顺序评测协议 ↗</a><a href="https://dong1017.github.io/inferrsi-design/rsi.html">社区架构对照 ↗</a><a href="#top">返回顶部 ↑</a></div>InferRSI 47c8b60d　·　CO-RSI c89664878　·　RedRSI-Serve eafd577b7。固定版本的源码分析与离线复算。目标方案尚未迁移，跨宿主设备成本待验证。</footer></main><script>
+const $=id=>document.getElementById(id);
+(()=>{
+const routes=[
+['服务代码变更','Red 热更新与校验','Red 本地最优','可直接采用的条件','项目接受相同的输入、正确性检查、计时口径和回滚语义。此时直接使用 Red，无需引入 InferRSI。','如果判据不同','指定版本的热更新路径会提交获选候选。让它在隔离分支探索，项目单独复测待采用补丁。若必须逐轮改变父代，先确认能否在提交前接管选择，不能时应换路径。','https://github.com/redai-studio/RedRSI-Serve/blob/eafd577b723b805f5c689dfb97bda9e0fc1a62fd/redrsi_serve/runtime/hotswap.py#L689-L724','Red 接受与回滚'],
+['CO-RSI 提案','任务执行与测量','自定义 Gate','最小接入面','用 Target 表达候选，Benchmark 准备任务并返回报告，Gate 按项目规则决定是否更新搜索父代。把预算、谱系、重试编排留给 CO。','什么时候已经够用','若现有执行器已能凭同一标识找回尝试，且完整的质量与性能逻辑能在适配层表达，维护项目内插件即可。无须再跑一套 InferRSI 搜索循环。','https://github.com/openJiuwen-ai/co-rsi/blob/c89664878e8cc210a8356eec9475d12e963a7f9b/src/corsi/contracts/interfaces.py#L225-L241','CO 扩展接口'],
+['固定候选与对照','现有设备运行器','项目复测报告','为什么保留旧入口','手上已有补丁，目标是确认效果。此时无需引入搜索框架，也无需强制迁移现有用户。既有 CLI 可继续承担启动、恢复和交付。','什么时候值得再拆','当另一个独立入口要复用相同设备恢复或复测逻辑，并且复制维护更贵，才提取对应模块。单一模型的特殊判断继续留在原项目。','https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/evidence/box-vllm-omni-910b1-937/validator/audit_pilot.py#L5-L26','H3 专项校验']
+];
+function changeRoute(i){
+ const [a,b,c,h,body,h2,body2,url,label]=routes[i];
+ document.querySelectorAll('[data-route5]').forEach(k=>k.setAttribute('aria-pressed',String(Number(k.dataset.route5)===i)));
+ $('routes5').innerHTML='<div class="path5"><span>'+a+'</span><i>→</i><span>'+b+'</span><i>→</i><span>'+c+'</span></div><div class="routebody5"><div><b>'+h+'</b><p>'+body+'</p></div><div><b>'+h2+'</b><p>'+body2+'</p></div></div><a class="routefoot5" href="'+url+'">'+label+' ↗</a>';
+}
+document.querySelectorAll('[data-route5]').forEach(k=>k.onclick=()=>changeRoute(Number(k.dataset.route5))); changeRoute(0);
+const raw=[["baseline",-1,40.075968191593354,44.72174617717498,57.89360576402126,294,0],["R01",0,44.969419072336265,45.32644422727273,53.40415356888441,null,0],["R02",0,38.2970804540567,42.44096122116325,54.58739487631354,294,1],["R03",2,36.448471504398825,40.4817219445259,52.03543428702346,294,1],["R04",3,34.75696889540567,38.09688389760508,50.27626897553152,293,1],["R05",4,34.41677452101662,38.31468145222385,51.459435048203815,null,0],["R06",4,33.70362661632454,37.317021625122194,49.90106117415078,293,1],["R07",6,33.5942366886608,36.485132154081136,49.25476399682307,null,0],["R08",6,33.32096961143695,37.18375869232649,50.6801049847263,null,0],["R09",6,33.235435940860214,36.576860511852395,47.11822364238148,293,1],["R10",9,32.77087266813294,35.701429511730204,46.94323173539834,null,0],["R11",9,32.294428756598236,36.89404338660802,49.6034585559934,null,0],["R12",9,31.87210501661779,35.46710821639785,50.85562853179985,null,0],["R13",9,33.32992079960899,37.02991473631476,45.99723687435851,null,0],["R14",9,31.775360490713588,35.410173738025414,44.87840879649316,293,1],["R15",14,32.12217944281525,35.74523454765396,44.043944649071356,null,0],["R16",14,31.185433887096774,34.6731157795699,43.07245916034336,293,1],["R17",16,30.396443553274686,33.94779719843597,45.588600785465545,null,0],["R18",16,30.692191328445745,33.868843494257085,44.475393424822826,null,0],["R19",16,30.28511682013685,34.25151327016129,45.22867656518817,null,0],["R20",16,30.865963788367548,34.0524292960655,43.174964949474585,null,0]];
+const pos=[2,3,4], names=['C1','C4','C16'], gain=[2,2.5,4], cap=[1,1.5,3];
+const fmt=n=>(n>0?'+':'')+n.toFixed(2)+'%';
+const signs=['C16 单指标','项目 Gate','历史晋级'];
+const rows=raw.slice(1).map(r=>{
+ const delta=idx=>pos.map(k=>(1-r[k]/raw[idx][k])*100);
+ const d=delta(r[1]), base=delta(0);
+ const met=d.map((v,i)=>v>=gain[i]), broken=d.map((v,i)=>Math.min(v,base[i])< -cap[i]);
+ const exact=met.some(Boolean)&&!broken.some(Boolean);
+ return {name:r[0],parent:r[1]?raw[r[1]][0]:'初始基线',quality:r[5],d,base,met,broken,flags:[d[2]>0,exact,!!r[6]]};
+});
+const tag=(l,v)=>l+' '+(v?'入选':'未选');
+function populate(){
+ const panel=$('grid5');
+ panel.innerHTML=[0,10].map((start,n)=>'<div class="group5" role="group" aria-label="轮次 '+(start+1)+' 至 '+(start+10)+'"><div aria-hidden="true" class="keys5"><span>轮次</span>'+signs.map(s=>'<span>'+s+'</span>').join('')+'</div>'+rows.slice(start,start+10).map((r,i)=>'<button aria-controls="trial5" data-trial5="'+(start+i)+'" aria-label="'+r.name+'，'+r.flags.map((v,j)=>tag(signs[j],v)).join('，')+'"><b>'+r.name+'</b>'+r.flags.map(v=>'<span class="'+(v!==r.flags[2]?'diff5':v?'yes5':'off5')+'">'+(v?'✓':'·')+'</span>').join('')+'</button>').join('')+'</div>').join('');
+ panel.querySelectorAll('[data-trial5]').forEach(b=>b.onclick=()=>choose(+b.dataset.trial5));
+}
+function choose(idx){
+ const r=rows[idx];
+ document.querySelectorAll('[data-trial5]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.trial5===idx)));
+ const hit=(a)=>names.filter((s,i)=>a[i]).join('、');
+ const why=r.broken.some(Boolean)?hit(r.broken)+' 回退超限':!r.met.some(Boolean)?'三档均未达到收益门槛':hit(r.met)+' 达到收益门槛，且无超限回退';
+ const extra=r.quality==null?'无 GSM8K 成绩，不据此判断质量。':'GSM8K '+r.quality+'/300，历史记录为 PASS。';
+ const metrics=pos.map((k,i)=>'<div><span>'+names[i]+'</span><b class="'+(r.broken[i]?'fail5':r.met[i]?'win5':'')+'">'+fmt(r.d[i])+'</b><small>'+fmt(r.base[i])+'</small></div>').join('');
+ $('trial5').innerHTML='<div class="who5"><strong>'+r.name+' <small>对比 '+r.parent+'</small></strong><p>'+why+'。</p><small>'+extra+'</small></div><div class="m5"><div><span>TPOT 降幅</span><b>相对父代</b><small>相对初始</small></div>'+metrics+'</div>';
+}
+populate();choose(0);
+document.querySelectorAll('[data-switch5]').forEach(b=>b.onclick=()=>{
+ const run=b.dataset.switch5==='run';
+ $('run5').hidden=!run;$('deps5').hidden=run;$('heading5').textContent=run?'三条路径，两个决定':'依赖指向任务定义，具体实现留在外侧';
+ document.querySelectorAll('[data-switch5]').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+});
+function reveal(){
+ const id=location.hash.slice(1);
+ if(!id)return;
+ const target=document.getElementById(id);if(!target)return;
+ let ancestor=target.closest('details');let was=false;
+ while(ancestor){if(!ancestor.open){ancestor.open=true;was=true}ancestor=ancestor.parentElement?.closest('details')}
+ if(was) requestAnimationFrame(()=>target.scrollIntoView());
+}
+addEventListener('hashchange',reveal);reveal();
+})();
+
+const views4={code4:'现有依赖与目标边界',inside4:'内核只决定结果，协调器处理读写',timing4:'知识可以提供建议，谁来决定是否采用？'};
+function show4(v){
+ Object.keys(views4).forEach(k=>$(k).hidden=k!==v);
+ document.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.view===v)));
+ $('chartTitle').textContent=views4[v];
+}
+document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>show4(el.dataset.view));
+document.querySelectorAll('[data-jump]').forEach(el=>el.onclick=()=>{show4(el.dataset.jump);$('architecture').scrollIntoView();document.querySelector('[data-view="'+el.dataset.jump+'"]').focus({preventScroll:true})});
+const bots4=[...document.querySelectorAll('[data-bot]')];
+function update4(){
+ const on=bots4.map(b=>b.getAttribute('aria-pressed')==='true');
+ const n=on.slice(0,3).filter(Boolean).length;
+ on.forEach((v,i)=>{const unit=$('unit'+i);unit.classList.toggle('changed4',v);unit.querySelector('b').textContent=v?'Bot '+('ABCD'[i])+' 修改':'不动'});
+ $('explain4').innerHTML=on[3]?'<b>共同语义改变，三个会话都依赖旧规则。</b> 同分时是否换掉最优，决定后续搜索从哪个候选出发。为新会话绑定新规则，历史回放仍用原版本。':n?'<b>'+n+' 个实现包变化，选择内核不动。</b> 每个实现只返回端口允许的事实。调用方无需识别新平台，其他实现包也不用跟着改。':'<b>还没有选中开发任务。</b> 选择一个或多个 Bot，查看代码变化与运行依赖的交集。';
+ let hits=0;
+ [[3],[0,1,3],[1,2,3]].forEach((ids,i)=>{const deps=ids.filter(k=>on[k]).map(k=>'ABCD'[k]);const el=$('need'+i);
+ el.classList.toggle('old4',!!deps.length);el.textContent=deps.length?'保留 '+deps.join(' · '):'无交集';if(deps.length)hits++});
+ $('count4').textContent=hits+' / 3';
+}
+bots4.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));update4()});
+$('reset4').onclick=()=>{bots4.forEach((b,i)=>b.setAttribute('aria-pressed',String(i<3)));update4()};update4();
+function openCase90(){if(['#archive','#round','#learning'].includes(location.hash))$('archive').open=true}
+document.querySelectorAll('a[href="#archive"]').forEach(a=>a.addEventListener('click',()=>{$('archive').open=true}));
+window.addEventListener('hashchange',openCase90);openCase90();
+function render(){
+ const [slot,origin,receipt,proof,verdict]=['slot','origin','receipt','proof','verdict'].map(k=>$(k).value);
+ const gates=[
+ ['轮次',slot==='ready','等待 C 结算','C 的结论尚未写入。D 不能占用同一顺序轮次，完成结算后须重新读取胜者。','等待'],
+ ['起点',origin==='b','阻断 D，当前胜者仍是 B',origin==='c'?'C 已落选。仅记录“比较父本 B”仍可能把 C 的改动带入 D。先从 B 的快照新建编辑区，再提交可重放的差分。':'父本声明无法证明真实起点。先核对受管工作区的初始摘要，再冻结 D 和对应的差分。','阻断'],
+ ['知识',receipt!=='old','暂停提交，重新核对知识','保留原收据供追溯。重新核验当前诊断、交付版本和适用范围，或在策略允许时明确记录未使用知识。','待重核'],
+ ['实测',proof==='valid',proof==='drift'?'暂停晋升，刷新参照':'拒绝该次测量',proof==='drift'?'本次比较缺少稳定参照。重测 A 与 B，更新诊断和引用，按刷新规则再发起评测。':'实际加载的版本与冻结的 D 不同。隔离该次结果，排查加载路径并保留真实开销。','无效'],
+ ['比较',verdict==='gain','D 落选，保留 B',verdict==='flat'?'与 B 持平未达到严格改善条件。本次尝试仍可作为下一轮诊断的证据。':'触发了相对 A 的累计回退限制。即使单轮较快也不能更新胜者。','落选']
+ ];
+ const k=gates.findIndex(x=>!x[1]), ok=k===-1;
+ const [,,title,how,status]=ok?['',true,'D 成为当前胜者，仍须独立终评','D 来自 B，实测满足 A 和 B 的约束。'+(receipt==='skip'?'本次没有使用知识，不能计入知识采纳。':'知识采纳已有记录，仍需对照实验判断收益。')+'常规终评用新进程复测 D，对照 B 和 A。','胜出']:gates[k];
+ $('why').textContent=title;$('how').textContent=how;$('result').classList.toggle('ok',ok);
+ $('checks').innerHTML=gates.map(([t],i)=>ok||i<k?'<b>✓ '+t+'</b>':i===k?'<b class="stop">× '+t+'</b>':'<span>· '+t+'</span>').join('');
+ $('cstate').textContent=k===0?'执行中':'落选';$('dstate').textContent=status;
+ $('dpath').setAttribute('stroke-dasharray',k>=0&&k<3?'5 4':'none');$('wpath').setAttribute('stroke-dasharray',!ok?'5 4':'none');
+ $('tracecells').innerHTML=['A','B','C','D','A','B','B',ok?'D':'B'].map((t,i)=>{
+ const x=120+(i%4)*126,y=i<4?37:116;
+ const warn=i===3&&!ok, muted=i===2||i===0||i===4;
+ return '<circle cx="'+x+'" cy="'+y+'" r="21" fill="'+(warn?'#ffedd7':muted?'#e9f0f4':'#dbf3ea')+'"/><text x="'+x+'" y="'+(y+6)+'" fill="'+(warn?'#9b5010':muted?'#48626c':'#006e61')+'">'+t+'</text>'
+ }).join('')
+}
+document.querySelectorAll('select').forEach(n=>n.onchange=render);
+document.querySelectorAll('[data-preset]').forEach(n=>n.onclick=()=>{
+ const v=n.dataset.preset;document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);
+ $('origin').value=v==='origin'?'c':'b';$('receipt').value=v==='old'?'old':'fresh';render()
+});
+render();
+const links=[...document.querySelectorAll('nav a')];
+function nav(){const last=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-5?links.at(-1):links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<125).at(-1)||links[0];links.forEach(a=>a===last?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
+window.addEventListener('scroll',nav,{passive:true});nav();
+</script>
+</body></html>
