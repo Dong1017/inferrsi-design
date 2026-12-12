@@ -1,5 +1,5 @@
 %% title: 知识检索 · Find、固定 Read、外部与委派
-%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md
+%% source: src/inferrsi/harness/manager/_state.py#L667-L682, src/inferrsi/harness/manager/_state.py#L815-L850, src/inferrsi/harness/indexer/refs.py#L8-L84, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L181-L188, src/inferrsi/harness/manager/_session_assist.py#L68-L113
 sequenceDiagram
     participant U as Agent / CLI
     participant A as Apps
@@ -14,17 +14,27 @@ sequenceDiagram
         I->>X: 搜索
         X-->>I: locator 等读取参数
     end
+    Note over I: 登记 Find。无阶段普通顺序项目可漏存参照编号 0
     I-->>U: 收据 + search_ref · 内置 ref / revision 或外部 read_args
 
     alt Find 后固定读取
         U->>A: read --session … --search-ref …（选中结果）
-        A->>I: 核验收据与选中结果
-        alt 内置条目
-            I->>K: read_resolved · 固定 ref + revision
-        else 外部结果
-            I->>X: 用返回的 read_args 读取 locator / 页
+        A->>I: 按诊断、参照编号与阶段重开 Find
+        alt 与当前范围不符
+            I-->>U: 拒绝读取，编号缺失与 0 不相等
+        else 重开成功
+            alt 内置条目
+                I->>K: 固定 ref + revision · read_hit 或封存源读取
+            else 外部结果
+                I->>X: 用返回的 read_args 读取 locator / 页
+            end
+            I-->>U: 内容与 Read 收据
+            opt 轮次声明知识引用
+                U->>A: session round 提交材料引用
+                A->>I: 核验交付凭据与材料归属
+                Note over U,I: 普通轮次能引用历史交付<br/>适用性与贡献仍须另证
+            end
         end
-        I-->>U: 内容与 Read 收据
     else 直接读取已有内置引用
         U->>A: read 引用 · 可显式钉 revision
         A->>K: KnowledgeReader.read / resource
@@ -37,6 +47,12 @@ sequenceDiagram
         I-->>U: ticket · 由宿主创建原生子会话
         X-->>I: 提交结果 · 校验归属与排序凭据
         I-->>U: 由票据定位的固定 Find 结果
+    end
+
+    opt 读取主任务说明 · 与会话检索分开
+        U->>A: read --task NAME 或 skills enter NAME
+        A-->>U: 同一任务的 name 与 instructions
+        Note over U,A: 不使用会话 search_ref，也不产生会话交付凭据
     end
 
     opt 上下文组装

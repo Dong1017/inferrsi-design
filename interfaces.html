@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R6nNtZsfj4OC2VmqCLw0YCnraAzZExYbjLx3QsEp4Jo='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>InferRSI · 接口契约</title>
   <style>
     :root { color-scheme: light; --paper:#fbfcf7; --ground:#edf2ea; --ink:#172f2a; --line:#cedbd1; --green:#244c41; --muted:#50685e; font:15px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; }
@@ -50,24 +50,315 @@
       .masthead-inner { gap:10px; padding-block:13px; }
       .issue-grid { grid-template-columns:minmax(0,1fr); }
     }
-  </style>
+
+/* Shared navigation, page heading and local search */
+:root {
+  color-scheme:light;
+  --paper:#fff; --ground:#f3f7f8; --surface:#f6f9fa; --ink:#112d35;
+  --muted:#5b707a; --green:#08695f; --edge:#dce7e8; --line:#dce7e8;
+  --accent:#078573; --s-shadow:0 5px 16px rgba(34,59,69,.035),0 1px 3px rgba(34,59,69,.025);
+  --u-font:"Inter","Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --wrap:min(1264px,calc(100% - clamp(48px,8vw,136px)));
+}
+*,*::before,*::after{box-sizing:border-box}
+body[data-screen]{margin:0;font:15px/1.6 var(--u-font);-webkit-font-smoothing:antialiased;color:var(--ink);background:radial-gradient(ellipse 55% 330px at 59% 0,#e2f5f1aa,transparent),linear-gradient(#f9fbfc 0,#f3f7f8 490px);background-repeat:no-repeat;background-color:#f3f7f8}
+body[data-screen] main{width:var(--wrap);max-width:none;margin:0 auto;position:relative;padding:0 0 42px;isolation:isolate}
+.u-bank{position:absolute;pointer-events:none}
+.u-icon{display:block;flex:none;width:19px;height:19px}
+.u-mast.masthead{border-bottom:1px solid #dfe9ea;background:rgba(255,255,255,.97);color:var(--ink);margin:0;padding:0}
+.u-inner,.u-ops,.u-brand,.u-mast nav,.u-mast nav :is(a,summary),.u-ask,.u-gh,.u-top,.u-top strong,.u-note,.u-field,.u-option{display:flex;align-items:center}
+.u-inner{width:var(--wrap);margin:auto;min-height:72px;gap:clamp(28px,4vw,74px)}
+.u-mast .u-brand{font:720 23px/1.1 var(--u-font);letter-spacing:-.85px;color:#102c32;text-decoration:none;gap:6px;white-space:nowrap}
+.u-brand svg{width:44px;height:44px;flex:none}
+.u-mast nav{gap:5px;position:static;padding:0;background:none;margin:0;flex-wrap:nowrap;min-width:0}
+.u-mast nav :is(a,summary){font:520 14px/1.6 var(--u-font);padding:9px clamp(10px,1.05vw,17px);border:none;background:none;white-space:nowrap;border-radius:11px;color:#526572;text-decoration:none;letter-spacing:0;transition:background .18s,color .18s}
+.u-mast nav :is(a,summary):is(:hover,:focus-visible){background:#f2f7f8;color:#153f43}
+.u-mast nav :is(a,summary)[aria-current]{color:#006d5e;background:#e1f5ef;font-weight:680;box-shadow:none;border:none}
+.u-ops{margin-left:auto;gap:16px}
+.u-mast .u-ask,.u-mast .u-gh{border:0;cursor:pointer;margin:0;justify-content:center;text-decoration:none;box-shadow:none}
+.u-mast .u-ask{background:#f8fafb;border:1px solid #dce6e8;color:#405963;gap:9px;border-radius:11px;font:500 13px/1.45 var(--u-font);padding:8px 9px 8px 12px;white-space:nowrap}
+.u-ask .u-icon,.u-top strong .u-icon{color:#008575}
+.u-mast .u-ask:hover,.u-mast .u-gh:hover{background:#ecf6f3;color:#08776b}
+.u-ask kbd{background:#fff;padding:1px 5px;border:1px solid #dfe7e9;border-radius:5px;color:#6d7e87;font:500 11px/1.45 var(--u-font);margin-left:11px}
+.u-mast .u-gh{background:transparent;color:#294049;padding:5px 3px;border-radius:10px}
+.u-gh .u-icon{width:23px;height:23px}
+.u-weave{position:absolute;top:1px;left:24%;width:57%;height:128px;z-index:-1;opacity:.86;pointer-events:none}
+main>div.intro,main>.page-intro,main>.d-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0;min-height:133px;padding:24px 0 25px}
+body[data-screen] main h1{font:740 clamp(30px,2.75vw,39px)/1.27 var(--u-font);letter-spacing:-.04em;color:#102c35;margin:0}
+main>.intro .u-sub,main>.page-intro .overview-path,main>.d-heading .u-sub{margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.55}
+body[data-screen] :focus-visible{outline:3px solid #16a592;outline-offset:3px}
+.u-mast a:active,.u-mast button:active,.u-option:active{transform:translateY(1px)}
+#u-dialog{width:min(640px,calc(100vw - 28px));max-width:100%;padding:0;border:1px solid #e1e8ea;border-radius:23px;box-shadow:0 22px 85px #082d3e33;background:white;color:var(--ink);margin:clamp(22px,12vh,134px) auto 16px;max-height:81dvh;font:15px/1.6 var(--u-font)}
+#u-dialog:not([open]){display:none}
+#u-dialog::backdrop{background:rgba(13,34,44,.34);backdrop-filter:blur(5px)}
+body:has(#u-dialog[open]){overflow:hidden}
+.u-box{padding:22px 24px 16px;display:flex;flex-direction:column;max-height:80dvh}
+.u-top,.u-note{justify-content:space-between;gap:10px}
+.u-top strong{font-size:17px;gap:9px;color:var(--ink);line-height:1.5}
+#u-close,#u-dialog .u-option{cursor:pointer;font:inherit;background:none;color:var(--ink);border:none;box-shadow:none;white-space:normal}
+#u-close{padding:6px;border-radius:9px}
+.u-field{border:1px solid #bed7d3;border-radius:13px;background:#f6faf9;color:var(--muted);padding:0 14px;gap:12px;margin:18px 0 9px;flex:none}
+.u-field:focus-within{box-shadow:0 0 0 3px #0aa68b15;border-color:#299d89}
+#u-input{width:100%;min-width:0;font:inherit;color:var(--ink);border:0;outline:none;box-shadow:none;background:none;padding:12px 0}
+#u-results{min-height:80px;padding:0 2px 5px;overflow:auto;overscroll-behavior:contain}
+#u-results small{font-size:12px;display:block;color:var(--muted);margin:10px 5px 7px}
+#u-dialog .u-option{width:100%;display:flex;font-size:14px;padding:11px;gap:12px;justify-content:space-between;text-align:left;text-decoration:none;border-radius:10px}
+#u-dialog .u-option span{flex:1}
+#u-dialog .u-option .u-icon{width:17px;height:17px;color:#608181;flex:none}
+#u-dialog .u-option:is(:hover,:focus-visible),#u-close:hover{background:#eaf7f3;outline-offset:-2px;color:#006859}
+#u-dialog .u-answer{border-radius:13px;background:#eff8f5;border:1px solid #d8eee8;margin:8px 0 13px;padding:14px 16px}
+#u-dialog .u-answer b{font-size:15px;color:#095a50}
+#u-dialog .u-answer p{margin:5px 0 6px;font-size:14px;line-height:1.75;color:#28484c}
+#u-dialog .u-answer a{font-size:13px;color:#07695d;text-underline-offset:3px}
+.u-note{font-size:12px;border-top:1px solid #e0e9ea;padding-top:12px;color:var(--muted);margin-top:6px}
+/* Keep page navigation separate from each diagram's controls. */
+.u-mast.masthead{position:relative;z-index:12}
+body[data-screen="index"] .u-mast.masthead{position:sticky;top:0}
+.u-mast nav .u-group{position:relative;padding:0;border:0;margin:0;box-shadow:none;background:none}
+.u-mast nav .u-group summary{gap:7px;list-style:none;cursor:pointer;justify-content:center;user-select:none}
+.u-mast .u-group summary::-webkit-details-marker{display:none}
+.u-mast .u-group summary svg{width:15px;height:15px;stroke-width:2}
+.u-mast nav .u-group[open] summary,.u-mast nav .u-active summary{background:#e1f5ef;color:#006d5e;font-weight:680}
+.u-mast .u-group[open] summary svg{transform:rotate(180deg)}
+.u-mast nav .u-children{position:absolute;top:calc(100% + 10px);left:0;padding:7px;width:min(306px,calc(100vw - 30px));border-radius:17px;border:1px solid #dce8e9;background:white;box-shadow:0 12px 40px #173e4620,0 2px 6px #20424a0a;display:grid;gap:3px;text-align:left}
+.u-mast nav .u-children a{width:100%;display:flex;gap:12px;padding:12px;justify-content:flex-start;white-space:normal;line-height:1.4;font-size:14px;text-decoration:none;border-radius:11px}
+.u-mast nav .u-children a[aria-current]{background:#ebf8f4;color:#006458}
+.u-mast nav .u-children a:hover,.u-mast nav .u-children a:focus-visible{background:#f0f6f7}
+.u-mast .u-children a>svg:first-child{width:34px;height:34px;padding:7px;border-radius:10px;color:#087d70;background:#e2f4ee;flex-shrink:0}
+.u-mast .u-children a:nth-child(2)>svg:first-child{background:#e8effc;color:#546db3}
+.u-mast .u-children a:nth-child(3)>svg:first-child{background:#fff0df;color:#ae622d}
+.u-mast .u-children a>svg:last-child{margin-left:auto;width:17px;height:17px;color:#088271}
+.u-children b{display:block;font-weight:660;color:#13353b}
+.u-children a[aria-current] b{color:#006458}
+.u-children small{display:block;font-weight:400;color:#5b727c;font-size:12px;margin-top:3px}
+.u-mast nav :is(a,summary):focus-visible{outline:2px solid #008172;outline-offset:1px}
+@media(max-width:775px){
+ .u-mast nav .u-group{flex:1 1 auto}
+ .u-mast nav .u-children{top:calc(100% + 7px)}
+}
+@media(max-width:1120px){
+ :root{--wrap:calc(100% - 48px)}.u-inner{gap:23px}.u-ops{gap:10px}.u-mast nav{gap:3px}
+ .u-mast nav :is(a,summary){padding:8px 10px}.u-ask kbd{display:none}.u-mast .u-brand{font-size:21px}
+}
+@media(max-width:950px){
+ .u-inner{gap:19px;min-height:64px}.u-mast nav :is(a,summary){padding:8px;font-size:13px}.u-ask span{display:none}
+ .u-mast .u-ask{padding:7px}.u-ops{gap:8px}
+ .u-weave{height:115px;left:22%;width:64%;opacity:.6}
+ main>div.intro,main>.page-intro,main>.d-heading{min-height:116px;padding:22px 0;gap:10px}
+}
+@media(max-width:775px){
+ :root{--wrap:calc(100% - 32px)}
+ .u-inner{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:12px 0 10px}
+ .u-mast nav{grid-row:2;grid-column:1/-1;display:flex;justify-content:space-between;gap:2px}
+ .u-mast nav :is(a,summary){justify-content:center;flex:1 1 auto;font-size:13px;padding:7px 4px;border-radius:9px}
+ .u-mast .u-brand{font-size:20px;gap:7px}.u-brand svg{width:38px;height:38px}
+ .u-ops{gap:12px}.u-mast .u-ask{padding:6px 10px;font-size:12px;gap:6px}.u-ask span{display:inline}
+ .u-mast .u-ask .u-icon{width:16px;height:16px}.u-gh .u-icon{width:21px;height:21px}
+ .u-weave{width:74%;height:102px;left:26%;opacity:.48}
+ .u-box{padding:16px}.u-note span{display:none}
+ main>div.intro,main>.page-intro,main>.d-heading{padding:20px 0 17px;gap:11px;align-items:flex-start;flex-direction:column}
+ main>.intro .u-sub,main>.page-intro .overview-path,main>.d-heading .u-sub{font-size:13px;margin-top:5px}
+ body[data-screen] main h1{font-size:29px}
+}
+@media(max-width:410px){
+ :root{--wrap:calc(100% - 24px)}
+ .u-mast nav :is(a,summary){font-size:12px;padding-inline:2px}
+ .u-mast .u-brand{font-size:19px}
+}
+@media(max-width:345px){.u-mast nav :is(a,summary){font-size:11px}.u-ops{gap:7px}.u-mast .u-ask{padding:6px}.u-note{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.u-mast,.u-weave,#u-dialog{display:none!important}body[data-screen] main{width:100%;padding:0}body[data-screen]{background:white}}
+
+
+/* Architecture atlas */
+main :is(.page-intro,.intro) :is(.baseline,.meta){display:flex;flex-wrap:wrap;align-items:center;font-size:13px;gap:4px 8px;padding:7px 12px;background:#ffffffeb;border:1px solid #e0e9eb;color:#536b76;border-radius:11px;margin:0}
+main :is(.page-intro,.intro) :is(.baseline,.meta) a{color:var(--green);font-weight:600;text-decoration:none}
+main :is(.page-intro,.intro) :is(.baseline,.meta) a:hover{text-decoration:underline}
+main>.page-intro .overview-path{padding:0;background:none;border:0}
+main>.baseline{font-size:13px;margin:0 0 10px;color:var(--muted)}
+main .chart-nav,main .jump-links{display:flex;padding:7px;gap:5px;align-items:center;flex-wrap:wrap;margin:0 0 19px;background:#fff;border-radius:16px;border:1px solid #e1e9eb;box-shadow:var(--s-shadow)}
+main .chart-nav a,main .jump-links a,main .chart-links a,main .chart-nav button{display:inline-flex;justify-content:center;align-items:center;font-size:14px;font-family:var(--u-font);line-height:1.4;border:none;background:#f2f7f8;padding:9px 15px;color:#2d565b;font-weight:550;border-radius:10px;text-decoration:none}
+main .chart-nav a,main .jump-links a{flex:auto;background:none}
+main .chart-nav a:hover,main .jump-links a:hover,main .chart-links a:hover,main .chart-nav button:hover{background:#e0f5ee;color:#08645a}
+main .chart-nav button{background:#ecf5f3;color:#006759;margin:0}
+main .chart,main :is(.panel,.issue),.a-page .ad-fig,.a-page .ad-table,.ad-lineage .ad-scroll,#local-paths .board{border:1px solid #dfe9eb;border-radius:18px;background:#fff;box-shadow:var(--s-shadow)}
+main .issue-grid{gap:18px}
+main .u-review-links a{gap:7px}
+main .u-review-links a span{font-size:12px;font-weight:500;color:#617982}
+main :is(#optimization,#foundations,#contract-drift){scroll-margin-top:18px}
+@media(max-width:520px){
+ main .u-review-links a span{display:none}
+ main nav.u-review-links a{padding:8px 2px;font-size:12px}
+}
+main .issue{padding:22px}
+main .issue h3{font-size:17px;line-height:1.5}
+main .issue p{font-size:14px;line-height:1.8;margin-top:10px;color:#36505a}
+main .issue .sources{font-size:13px;color:var(--muted)}
+main .status{border-radius:8px;padding:4px 9px;font-size:12px;background:#e6f5ef;color:#146458}
+main .panel:not(#local-paths .panel){padding:22px}
+main .panel h2,main .section-title h2{font-size:21px;letter-spacing:-.03em}
+main th,main td{border-color:#e4edef}
+main thead th{background:#f1f6f7;color:#284a51}
+main .chart-head{background:#fff;border-color:#e3ecee;border-radius:18px 18px 0 0}
+main .chart .button{background:#f5f9f9;border:1px solid #dfe9ea;color:#215555;border-radius:9px}
+main .chart .button:hover{background:#def3ed}
+main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;box-shadow:0 0 0 3px #20bba71c}
+#atlas-nav{padding:6px;gap:5px;border:1px solid #e1e9eb;box-shadow:var(--s-shadow);background:#fff;border-radius:16px}
+#atlas-nav a{padding:10px 6px;border-radius:10px;color:#435e69;font-size:14px;font-weight:580}
+#atlas-nav a:last-child{color:#0d6b61;background:#f1f7f7}
+#atlas-nav a[aria-current]{background:#103f42;color:white;box-shadow:0 2px 4px #1a4c4821}
+#atlas-nav a:not([aria-current]):hover{background:#e4f6f1;color:var(--green)}
+.ad-head{margin:23px 0 15px}
+.ad-head h2{color:#102f37;letter-spacing:-.025em;font-weight:690;font-size:22px}
+.ad-tabs{padding:4px;background:#e6edef;border:none;border-radius:12px;gap:3px}
+.ad-tabs a{font-size:13px;color:#4c6471;padding:6px 15px;border-radius:9px;font-weight:550}
+.ad-tabs a:hover{background:#eef4f5}
+.ad-tabs a[aria-current]{background:#fff;color:#006e62;box-shadow:0 1px 5px #2239471a}
+.ad-pair{gap:18px}
+.ad-fig figcaption{padding:13px 16px;background:white;border-bottom:1px solid #e9eff0}
+.ad-fig.now figcaption{background:linear-gradient(110deg,#fff7f1,#fffcf9 68%,white)}
+.ad-fig.plan figcaption{background:linear-gradient(110deg,#ebfaf5,#f9fefc 68%,white)}
+.ad-fig figcaption strong{font-size:16px;letter-spacing:-.01em}
+.ad-fig figcaption small,.ad-hint,.ad-example span{font-size:13px;color:#546c77}
+.ad-tag{background:#ffe5d6;color:#8f3f1f;border-radius:7px;font-size:12px;padding:4px 9px}
+.plan .ad-tag{background:#cbf1e3;color:#056654}
+.ad-zoom,.az-head button{font-weight:550;border:1px solid #d9e4e7;border-radius:9px;color:#355359;background:white;padding:5px 10px;box-shadow:0 1px 2px #173f4d08}
+.ad-zoom:hover,.az-head button:hover{background:#e8f6f3}
+.ad-scroll{padding:10px 8px}
+.ad-fig.wide .ad-scroll{padding:12px 14px}
+.ad-hint{margin:14px 3px}
+.ad-bottom,.ad-table caption,.ad-table thead th{background:#fff;border-color:#e0e9eb}
+.ad-table td,.ad-table th{border-color:#e5edee;padding:12px 18px}
+.ad-table caption{padding:16px 18px}.ad-table thead th{background:#f1f6f7}
+.ad-example{border-color:#d9e5e6;padding-top:19px}
+.ad-bottom{padding:16px 18px;margin:17px 0;border-radius:14px}
+.ad-bottom a,.ad-source,.ad-table a{color:#066c63;text-decoration:none}
+.ad-bottom a:hover,.ad-source:hover,.ad-table a:hover{text-decoration:underline}
+.arch-svg .ctrl,.ak-ctrl{--bg:#134746;--st:#134746;--fg:#fff;--mut:#d2f4eb}
+.arch-svg .know,.ak-know{--bg:#e3f7f0;--st:#83bead;--fg:#096453}
+.arch-svg .exec,.ak-exec{--bg:#ebf4fe;--st:#92b8dc;--fg:#285678}
+.arch-svg .analysis,.ak-analysis{--bg:#f3effc;--st:#b4a4da;--fg:#5a4287}
+.arch-svg .judge,.ak-judge{--bg:#fff1e5;--st:#d7a37e;--fg:#823f1d}
+.arch-svg .zone,.arch-svg .phase{fill:#f6f9fa;stroke:#ccdadd}
+.arch-svg .zone2{fill:#f4f9fb;stroke:#c1d6dd}
+.arch-svg .unit.base{fill:#f6f9f9;stroke:#a5bcbf}
+.arch-svg .unit{stroke-width:1.05}
+.arch-svg .group-label{fill:#435e67}
+#local-paths .picker a{border-radius:14px;border-color:#dbe7e9}
+#local-paths .picker a[aria-current]{background:#123f43}
+#local-paths .board h2{letter-spacing:-.02em}
+@media(max-width:1120px){.ad-pair figcaption small{width:100%;order:3}.ad-pair{gap:12px}.ad-pair .arch-svg{min-width:450px}.ad-fig figcaption{padding:10px 12px}}
+@media(max-width:930px){.ad-pair .arch-svg{min-width:495px}.ad-head{margin:17px 0 13px}.ad-pair figcaption small{order:0;width:auto}}
+@media(max-width:775px){
+ main :is(.page-intro,.intro) :is(.baseline,.meta){font-size:12px;padding:0;gap:4px 6px;border:0;background:none}
+ main>.page-intro .overview-path{font-size:12px}
+ main .issue,main .panel:not(#local-paths .panel){padding:15px}
+ main .issue h3{font-size:16px}main .issue-grid{gap:12px}
+ main .chart-nav a,main .jump-links a,main .chart-links a,main .chart-nav button{font-size:13px;padding:8px 9px}
+ #atlas-nav{padding:5px;gap:3px}#atlas-nav a{padding:8px 3px;font-size:13px}
+ .ad-head h2{font-size:19px}.ad-tabs a{padding:6px 7px}
+ .ad-fig figcaption strong{font-size:14px}.ad-fig figcaption small{font-size:12px}
+ .ad-fig figcaption,.ad-fig.wide .ad-scroll,.ad-scroll{padding:8px}
+ .ad-key{gap:6px 12px}.ad-hint{margin:11px 2px}
+}
+@media(max-width:630px){.ad-pair figcaption small{order:3;width:100%}.ad-fig figcaption{gap:6px 8px}.ad-zoom{font-size:12px}.ad-tabs a{font-size:12px;padding:6px 2px}.ad-key{gap:5px 8px}}
+@media(max-width:370px){#atlas-nav a,.ad-tabs a{font-size:11px}.ad-bottom{padding:11px 13px}}
+
+</style>
 </head>
-<body id="top">
-  <header class="masthead">
-    <div class="masthead-inner">
-      <a class="brand" href="./index.html">InferRSI</a>
-      <nav aria-label="站点导航">
-        <a href="./">架构全景</a>
-        <a href="./interfaces.html" aria-current="page">接口契约</a>
-        <a href="./problems.html">评审问题</a>
-        <a href="./community.html">社区进展</a>
-      </nav>
+<body id="top" data-screen="interfaces">
+  <svg class="u-bank" aria-hidden="true" width="0" height="0"><defs><symbol id="u-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="u-api" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6m-3-15-2 18"/></symbol><symbol id="u-audit" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="9" y="2" width="6" height="4" rx="1.5" fill="white"/><path d="m8 13 3 3 5-6"/></symbol><symbol id="u-spark" viewBox="0 0 24 24"><path d="M10 3.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5C9.2 14.6 7.4 12.8 1.5 12 7.4 11.2 9.2 9.4 10 3.5Z"/><path d="M19.5 2v5M17 4.5h5M19.5 17v4M17.5 19h4"/></symbol><symbol id="u-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5a10.8 10.8 0 0 0-3.4 21.05c.55.1.74-.24.74-.52v-2.01c-3.04.68-3.68-1.28-3.68-1.28-.49-1.25-1.21-1.58-1.21-1.58-.99-.69.08-.67.08-.67 1.1.08 1.68 1.12 1.68 1.12.98 1.67 2.57 1.19 3.2.91.1-.7.38-1.19.69-1.47-2.44-.28-5-1.21-5-5.42 0-1.2.42-2.18 1.12-2.95-.1-.28-.48-1.39.12-2.9 0 0 .91-.29 3 1.12a10.61 10.61 0 0 1 5.46 0c2.08-1.41 2.99-1.12 2.99-1.12.6 1.51.23 2.62.12 2.9.7.77 1.12 1.75 1.12 2.95 0 4.22-2.56 5.14-5.01 5.41.4.34.74 1 .74 2.03v2.96c0 .29.2.62.75.52A10.8 10.8 0 0 0 12 1.5Z"/></symbol><symbol id="u-dismiss" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="u-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="u-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol><symbol id="u-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7.5 3v4m9-4v4"/></symbol><symbol id="u-line" viewBox="0 0 24 24"><path d="M3 3v17h18M6.5 14l4-5 4 3L21 5"/></symbol><symbol id="u-bar" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16V9m5 7V5m5 11v-6"/></symbol><symbol id="u-down" viewBox="0 0 24 24"><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M12 3v12m-5-5 5 5 5-5"/></symbol><symbol id="u-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol><symbol id="u-merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M6 7.5v9M6 8c2 5.8 4.7 7 9.5 7"/></symbol><symbol id="u-pr" viewBox="0 0 24 24"><path d="M6 7v10M18 17V8a3 3 0 0 0-3-3h-3m3-3-3 3 3 3"/><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/></symbol><symbol id="u-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 2.7 2.7L16.5 9"/></symbol><symbol id="u-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="u-review" viewBox="0 0 24 24"><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3h-13A2.5 2.5 0 0 0 3 5.5V15a2 2 0 0 0 2 2h2v4l5-4h6.5A2.5 2.5 0 0 0 21 14.5Z"/><path d="M7.5 8h9m-9 4h5.5"/></symbol><symbol id="u-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol><symbol id="u-users" viewBox="0 0 24 24"><circle cx="9" cy="7.7" r="3.7"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-16a3.8 3.8 0 0 1 0 7.3M22 20v-1a5 5 0 0 0-4-5"/></symbol><symbol id="u-queue" viewBox="0 0 24 24"><path d="M4 5h16M4 12h12M4 19h9"/><circle cx="19.5" cy="18" r="2.5"/></symbol><symbol id="u-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol><symbol id="u-bot" viewBox="0 0 24 24"><path d="M12 3v4M9 3h3M2 12v4m20-4v4"/><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M9 12v2m6-2v2"/></symbol><symbol id="u-repeat" viewBox="0 0 24 24"><path d="M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3m5 6v3a2 2 0 0 1-2 2H5l3 3m-3-3 3-3"/></symbol></defs></svg>
+<header class="masthead u-mast">
+  <div class="u-inner">
+    <a class="u-brand" href="./index.html" aria-label="InferRSI 架构全景"><!-- InferMatrixLab/InferRSI @ 47c8b60d · docs/assets/logo/inferrsi-logo-light.svg --><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
+    <linearGradient id="whip-emblem-light" x1="5%" y1="65%" x2="95%" y2="5%">
+      <stop offset="0%" stop-color="#131c3d"/><stop offset="48%" stop-color="#087b70"/><stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="bow-emblem-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#087b70"/><stop offset="100%" stop-color="#6c4da0"/>
+    </linearGradient></defs><rect width="256" height="256" rx="48" fill="#ffffff"/><g transform="translate(6.40,6.40) scale(0.95)"><g transform="translate(-6,8)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#8b5cf6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#14b8a6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#14b8a6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#8b5cf6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#8b5cf6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#14b8a6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    <g transform="translate(170.35,129.06) scale(0.33)">
+
+    <path d="M 32 74 C 58 26, 152 14, 177 40 C 194 58, 170 80, 150 69 C 138 62, 142 47, 157 48 C 170 49, 180 58, 183 69"
+          fill="none" stroke="url(#whip-emblem-light)" stroke-width="6.4" stroke-linecap="round"/>
+    <path d="M 173 64 L 184 72 L 188 59" fill="none" stroke="#14b8a6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 194 42 L 203 36 M 198 54 L 208 54" stroke="#8b5cf6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M 36 148 L 28 76 C 27 69 35 68 37 76 L 44 144 Z" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linejoin="round"/>
+    <path d="M 38 148 C 52 150, 65 156, 74 165 C 68 175, 65 185, 71 195 L 174 195 C 178 171, 173 144, 160 125 C 163 102, 146 82, 119 78 L 113 64 C 110 58, 104 59, 100 65 L 93 75 L 85 65 C 81 60, 74 62, 74 69 L 72 86 C 58 98, 55 120, 65 137 C 56 141, 47 145, 38 148 Z" fill="#fff" stroke="#131c3d" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 66 138 C 74 146, 85 150, 94 150" fill="none" stroke="#131c3d" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse cx="97" cy="112" rx="7.6" ry="13.5" transform="rotate(-12 97 112)" fill="#131c3d"/>
+    <ellipse cx="129" cy="108" rx="7.2" ry="12.6" transform="rotate(-9 129 108)" fill="#131c3d"/>
+    <circle cx="95" cy="106" r="2.3" fill="#fff"/><circle cx="127" cy="103" r="2.2" fill="#fff"/>
+    <path d="M 107 125 L 125 122 L 119 142 Z" fill="#fff" stroke="#131c3d" stroke-width="5.0" stroke-linejoin="round"/>
+    <path d="M 111 158 L 98 151 L 98 167 Z M 113 158 L 126 150 L 126 166 Z" fill="url(#bow-emblem-light)" stroke="#131c3d" stroke-width="3.6" stroke-linejoin="round"/>
+    <circle cx="112" cy="158" r="4.0" fill="#131c3d"/>
+    <path d="M 136 184 C 139 166, 145 152, 152 148 C 152 162, 150 175, 159 182" fill="none" stroke="#131c3d" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 79 194 C 75 181, 88 172, 100 177 C 107 181, 108 189, 103 194" fill="#fff" stroke="#131c3d" stroke-width="5.6" stroke-linecap="round"/>
+    </g></g></g></g></g></svg>InferRSI</a>
+    <nav aria-label="站点导航"><details class="u-group u-active"><summary>系统架构<svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-caret"/></svg></summary><div class="u-children"><a href="./index.html"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-layers"/></svg><span><b>架构全景</b><small>模块职责、依赖与调用时序</small></span></a><a href="./interfaces.html" aria-current="page"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-api"/></svg><span><b>接口契约</b><small>输入输出、交接物与错误处理</small></span><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-check"/></svg></a><a href="./problems.html"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-audit"/></svg><span><b>架构评审</b><small>设计风险、复现证据与修复建议</small></span></a></div></details><a href="./rsi.html">RSI 对照</a><a href="./community.html">社区进展</a></nav>
+    <div class="u-ops">
+      <button class="u-ask" type="button" data-ask="" aria-label="搜索或提问" aria-haspopup="dialog"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-spark"/></svg><span>搜索或提问</span><kbd>Ctrl K</kbd></button>
+      <a class="u-gh" href="https://github.com/InferMatrixLab/InferRSI" target="_blank" rel="noopener noreferrer" aria-label="InferRSI GitHub 仓库" title="GitHub 仓库"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-github"/></svg></a>
     </div>
-  </header>
+  </div>
+</header>
   <main>
+<svg class="u-weave" aria-hidden="true" viewBox="0 0 880 138" preserveAspectRatio="none" fill="none"><defs>
+<linearGradient id="u-ink"><stop stop-color="#6dd6c4" stop-opacity="0"/><stop offset=".24" stop-color="#5bbcaf" stop-opacity=".36"/><stop offset=".53" stop-color="#28baa9" stop-opacity=".58"/><stop offset=".72" stop-color="#69b8cd" stop-opacity=".44"/><stop offset="1" stop-color="#a7b7f2" stop-opacity="0"/></linearGradient>
+</defs><g stroke="url(#u-ink)" stroke-width=".86"><path d="M0 97.0 C128 166.0 200 -20.0 335 62.0 S535 59.0 639 35.0 S760 118.0 880 57.0"/><path d="M0 95.2 C128 162.8 200 -14.3 335 63.2 S535 55.3 639 36.0 S760 114.1 880 58.9"/><path d="M0 93.4 C128 159.6 200 -8.5 335 64.5 S535 51.6 639 37.1 S760 110.3 880 60.8"/><path d="M0 91.5 C128 156.5 200 -2.8 335 65.7 S535 48.0 639 38.1 S760 106.4 880 62.7"/><path d="M0 89.7 C128 153.3 200 2.9 335 66.9 S535 44.3 639 39.2 S760 102.5 880 64.6"/><path d="M0 87.9 C128 150.1 200 8.6 335 68.1 S535 40.6 639 40.2 S760 98.7 880 66.5"/><path d="M0 86.1 C128 146.9 200 14.4 335 69.4 S535 36.9 639 41.3 S760 94.8 880 68.5"/><path d="M0 84.3 C128 143.7 200 20.1 335 70.6 S535 33.2 639 42.3 S760 91.0 880 70.4"/><path d="M0 82.5 C128 140.5 200 25.8 335 71.8 S535 29.5 639 43.4 S760 87.1 880 72.3"/><path d="M0 80.6 C128 137.4 200 31.5 335 73.0 S535 25.9 639 44.4 S760 83.2 880 74.2"/><path d="M0 78.8 C128 134.2 200 37.3 335 74.3 S535 22.2 639 45.5 S760 79.4 880 76.1"/><path d="M0 77.0 C128 131.0 200 43.0 335 75.5 S535 18.5 639 46.5 S760 75.5 880 78.0"/><path d="M0 75.2 C128 127.8 200 48.7 335 76.7 S535 14.8 639 47.5 S760 71.6 880 79.9"/><path d="M0 73.4 C128 124.6 200 54.5 335 78.0 S535 11.1 639 48.6 S760 67.8 880 81.8"/><path d="M0 71.5 C128 121.5 200 60.2 335 79.2 S535 7.5 639 49.6 S760 63.9 880 83.7"/><path d="M0 69.7 C128 118.3 200 65.9 335 80.4 S535 3.8 639 50.7 S760 60.0 880 85.6"/><path d="M0 67.9 C128 115.1 200 71.6 335 81.6 S535 0.1 639 51.7 S760 56.2 880 87.5"/><path d="M0 66.1 C128 111.9 200 77.4 335 82.9 S535 -3.6 639 52.8 S760 52.3 880 89.5"/><path d="M0 64.3 C128 108.7 200 83.1 335 84.1 S535 -7.3 639 53.8 S760 48.5 880 91.4"/><path d="M0 62.5 C128 105.5 200 88.8 335 85.3 S535 -11.0 639 54.9 S760 44.6 880 93.3"/><path d="M0 60.6 C128 102.4 200 94.5 335 86.5 S535 -14.6 639 55.9 S760 40.7 880 95.2"/><path d="M0 58.8 C128 99.2 200 100.3 335 87.8 S535 -18.3 639 57.0 S760 36.9 880 97.1"/><path d="M0 57.0 C128 96.0 200 106.0 335 89.0 S535 -22.0 639 58.0 S760 33.0 880 99.0"/></g></svg>
     <div class="intro">
-      <h1>接口契约</h1>
-      <p class="baseline">实现基线 <a href="https://github.com/InferMatrixLab/InferRSI/commit/792b1701ad78e59b6b6ad21025da6461b5289247"><code>792b1701</code></a> · <time datetime="2026-12-11">2026-12-11</time></p>
+      <div><h1>接口契约</h1><p class="u-sub">从调用入口追到交接物、返回值和错误边界</p></div>
+      <p class="baseline">实现基线 <a href="https://github.com/InferMatrixLab/InferRSI/commit/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5"><code>47c8b60d</code></a> · <time datetime="2026-12-12">2026-12-12</time></p>
     </div>
     <div class="jump-links">
       <a href="#ports">公开端口</a><a href="#evaluation">评测返回</a><a href="#session">会话</a><a href="#knowledge">知识</a><a href="#box">Box</a><a href="#results">退出码</a><a href="#errors">错误</a><a href="#cli">CLI</a>
@@ -75,7 +366,7 @@
     <section id="flows" class="panel" aria-labelledby="flows-title">
       <h2 id="flows-title">接口时序</h2>
       <div class="chart-links">
-        <a href="./index.html#interfaces-01-evaluation">单次评测</a> <a href="./index.html#interfaces-02-session">优化会话</a> <a href="./index.html#interfaces-03-knowledge">知识检索</a> <a href="./index.html#interfaces-04-profiling">剖析证据</a> <a href="./index.html#interfaces-05-box-control">Box 控制面</a> <a href="./index.html#interfaces-06-box-search">Box 候选筛查</a>
+        <a href="./index.html#interfaces-01-evaluation">单次评测</a> <a href="./index.html#interfaces-02-session">优化会话</a> <a href="./index.html#interfaces-03-knowledge">知识检索</a> <a href="./index.html#interfaces-04-profiling">剖析证据</a> <a href="./index.html#interfaces-05-box-control">Box 控制面</a> <a href="./index.html#interfaces-06-box-search">Box 筛查与正式轮次</a>
       </div>
     </section>
     <section id="ports" class="panel" aria-labelledby="ports-title">
@@ -84,12 +375,12 @@
           <table class="wide">
             <thead><tr><th scope="col">归属</th><th scope="col">实际端口</th><th scope="col">交接物</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Apps</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/api.py"><code>apps.api.prepare / execute / assess</code></a></td><td>装配注入端口，归档并返回 <code>AppsResultV1</code>。</td></tr>
-              <tr><th scope="row">Benchmark</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/benchmark/preparation.py"><code>PreparationService.prepare</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/benchmark/assessment.py"><code>benchmark.assessment.assess</code></a></td><td>冻结协议与资源引用。用固定证据及 <code>artifacts</code> 离线裁决。</td></tr>
-              <tr><th scope="row">Harness</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/records/_run_store.py#L476"><code>allocate_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/executor/_execution.py#L1134"><code>execute_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/records/_run_store.py#L698"><code>RunStoreReader.from_mount / read</code></a></td><td>尝试 ID、执行与清理事实、按版本固定的记录和产物。执行可注入 <code>artifact_reader</code> 与 <code>evidence_capture</code>。</td></tr>
-              <tr><th scope="row">Apps 实现 · Harness 注入</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/handoff/candidate_provider.py"><code>CandidateProvider.plan_generation / collect_candidate</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/api.py"><code>EvaluationPort.execution_for / assess</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/handoff/context_provider.py"><code>ContextProvider.collect</code></a></td><td>生成上下文、候选与评测反馈。<code>DeliveredContextDraft</code> 是进程内值。</td></tr>
-              <tr><th scope="row">Knowledge</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/knowledge/atomic/knowledge_operations.py#L652"><code>KnowledgeReader.read / read_resolved / collect / resource</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/knowledge/atomic/knowledge_store.py#L43"><code>KnowledgeStore.create / update / history</code></a></td><td>固定条目、资源与上下文。更新按修订做 CAS。</td></tr>
-              <tr><th scope="row">Box</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/control.py"><code>Box</code> · <code>Lab.start / cleanup / exchange</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/endpoint.py"><code>Endpoint.handle</code></a></td><td>进程生命周期、身份绑定、JSON v1 请求与补丁 / 见证回执。</td></tr>
+              <tr><th scope="row">Apps</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/api.py"><code>apps.api.prepare / execute / assess</code></a></td><td>装配注入端口，归档并返回 <code>AppsResultV1</code>。</td></tr>
+              <tr><th scope="row">Benchmark</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/benchmark/preparation.py"><code>PreparationService.prepare</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/benchmark/assessment.py"><code>benchmark.assessment.assess</code></a></td><td>冻结协议与资源引用。用固定证据及 <code>artifacts</code> 离线裁决。</td></tr>
+              <tr><th scope="row">Harness</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/records/_run_store.py#L476"><code>allocate_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/_execution.py#L1134"><code>execute_attempt</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/records/_run_store.py#L698"><code>RunStoreReader.from_mount / read</code></a></td><td>尝试 ID、执行与清理事实、按版本固定的记录和产物。执行可注入 <code>artifact_reader</code> 与 <code>evidence_capture</code>。</td></tr>
+              <tr><th scope="row">Apps 实现 · Harness 注入</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/handoff/candidate_provider.py"><code>CandidateProvider.plan_generation / collect_candidate</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/api.py"><code>EvaluationPort.execution_for / assess</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/handoff/context_provider.py"><code>ContextProvider.collect</code></a></td><td>生成上下文、候选与评测反馈。<code>DeliveredContextDraft</code> 是进程内值。</td></tr>
+              <tr><th scope="row">Knowledge</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/knowledge/atomic/knowledge_operations.py#L652"><code>KnowledgeReader.read / read_resolved / collect / resource</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/knowledge/atomic/knowledge_store.py#L43"><code>KnowledgeStore.create / update / history</code></a></td><td>固定条目、资源与上下文。更新按修订做 CAS。</td></tr>
+              <tr><th scope="row">Box</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/box/control.py"><code>Box</code> · <code>Lab.start / cleanup / exchange</code></a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/box/endpoint.py"><code>Endpoint.handle</code></a></td><td>进程生命周期、身份绑定、JSON v1 请求与补丁 / 见证回执。</td></tr>
             </tbody>
           </table>
         </div>
@@ -117,10 +408,11 @@
             </tbody>
           </table>
         </div>
-      <p class="sources"><a href="./index.html#interfaces-01-evaluation">评测时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/contracts/current-design.md#L75">D006</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/workflows/evaluation.py#L316">主 claim 核验</a></p>
+      <p class="sources"><a href="./index.html#interfaces-01-evaluation">评测时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/contracts/current-design.md#L75">D006</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/workflows/evaluation.py#L316">主 claim 核验</a></p>
     </section>
     <section id="session" class="panel" aria-labelledby="session-title">
       <h2 id="session-title">会话类型与动作</h2>
+      <p class="note">普通顺序项目先测 A 并诊断，再逐个提交候选。同一参照批次内可沿用诊断。B 入选、C 落选后，D 仍与 B 比较。提交代码的编辑起点需另行证明。若末轮后的终评因参照失效而阻断，首次成功刷新后可直接重试终评。<a href="./rsi.html#lineage">核对三条路径</a> · <a href="./rsi.html#noise">终评漂移对照</a></p>
       <p>四种模式共用 <code>start / status / diagnose / round / final / recover</code>。调用还受当前阶段、状态与参数约束。<code>next_action</code> 从当前状态计算。</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="会话模式与可用动作">
           <table class="wide">
@@ -133,16 +425,19 @@
             </tbody>
           </table>
         </div>
-      <p class="note"><code>recover</code> 对账未决执行。<code>resume</code> 检查清理、引用与原因。服务停滞策略可以进入 <code>paused</code>。AB/BA 与服务实例允许显式启用的失败后续跑，服务实例还可在 PASS 后追加阶段。</p>
-      <p class="sources"><a href="./index.html#views-01-session-states">会话状态图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/manager/_session.py#L354">模式分发</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/manager/_requests.py#L192">14 种公开请求</a></p>
+      <p class="note"><code>recover</code> 对账未决执行。<code>resume</code> 检查清理、引用与原因。启动时冻结 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_session.py#L185-L236">分析策略</a>，恢复时<a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_session.py#L428-L458">核验冻结配置</a>。服务停滞策略可以进入 <code>paused</code>。AB/BA 与服务实例允许显式启用的失败后续跑，服务实例还可在 PASS 后追加阶段。</p>
+      <p class="sources"><a href="./index.html#views-01-session-states">会话状态图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_session.py#L369-L418">模式分发</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_requests.py#L193-L198">14 种公开请求</a></p>
     </section>
     <section id="knowledge" class="panel" aria-labelledby="knowledge-title">
       <h2 id="knowledge-title">知识检索与交付</h2>
+      <p class="note">下表描述接口约定。普通顺序项目无阶段时，Find 收据遗漏参照编号，使用返回的参数立即 Read 会被拒绝。成功交付也不能证明该轮采用了材料。<a href="./rsi.html#knowledge">读回反例</a> · <a href="./rsi.html#proposal">处置提案</a></p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="知识读取路径">
           <table class="wide">
             <thead><tr><th scope="col">路径</th><th scope="col">绑定与输出</th></tr></thead>
             <tbody>
               <tr><th scope="row">会话 Find → 固定 Read</th><td>用 <code>search_ref</code> 选择内置 <code>ref + revision</code>，校验归属后交付并留收据。</td></tr>
+              <tr><th scope="row">读取主任务</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/operations.md#L181-L188"><code>read --task NAME</code></a> 与 <code>skills enter NAME</code> 返回同一任务的 <code>name</code> 和 <code>instructions</code>。不经会话 Find，也不生成会话交付收据。</td></tr>
+              <tr><th scope="row">会话检索辅助</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/manager/_session_assist.py#L68-L113"><code>shortlist</code></a> 用三个不同查询，合并去重后至多选五条。<code>advice</code> 使用单个查询，选中后按固定参数读取。</td></tr>
               <tr><th scope="row">直接读取内置引用</th><td>走 <code>KnowledgeReader.read</code> / <code>resource</code>。已有修订时可钉版本。</td></tr>
               <tr><th scope="row">已启用的外部渠道</th><td>用 Find 返回的 <code>read_args</code> 绑定渠道、locator 与可选页码。</td></tr>
               <tr><th scope="row">委派 Find</th><td><code>find --delegate-indexer</code> → <code>session indexer-ticket</code> → 原生执行 → 凭票据核验查找结果。</td></tr>
@@ -150,7 +445,7 @@
             </tbody>
           </table>
         </div>
-      <p class="sources"><a href="./index.html#interfaces-03-knowledge">知识时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/harness/indexer/read.py">固定读取</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/guides/knowledge/external-channels.md">外部渠道</a></p>
+      <p class="sources"><a href="./index.html#interfaces-03-knowledge">知识时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/indexer/read.py">固定读取</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/knowledge/external-channels.md">外部渠道</a></p>
     </section>
     <section id="box" class="panel" aria-labelledby="box-title">
       <h2 id="box-title">Box · 控制面与运行边界</h2>
@@ -161,11 +456,13 @@
               <tr><th scope="row">身份</th><td><code>operation_id</code> 绑定重试，<code>expected</code> 绑定实例与激活。Endpoint 校验后提交补丁事务。</td></tr>
               <tr><th scope="row">操作</th><td><code>source / install / check / uninstall / reset / accept_evidence / close</code>。<code>check(workload, payload, **options)</code> 触发见证采集，<code>accept_evidence</code> 核验当前激活。</td></tr>
               <tr><th scope="row">异常</th><td>回执无法核验时进入 <code>in_doubt</code>，隔离并清理。Box 调用方可显式请求 <code>reset(&quot;respawn&quot;)</code>。Harness 筛查复用调用 <code>reset(&quot;state&quot;)</code>，异常走清理退出。</td></tr>
-              <tr><th scope="row">筛查</th><td><code>ManagedBoxSearch</code> / <code>NativeVllmBoxSearch</code> 输出 <code>search_only</code> 证据，正式轮次独立确认。</td></tr>
+              <tr><th scope="row">候选筛查</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/serving/box_search.py#L2467-L2497"><code>screen-candidates</code></a> 的证据标记为 <code>search_only</code>，仅供选择。</td></tr>
+              <tr><th scope="row">正式轮次</th><td>获准的 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/serving/box_search.py#L249"><code>box_round</code></a> 使用正式适配器独立测量，通过 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/harness/executor/serving/box_search.py#L1336"><code>settle_round</code></a> 保留或还原候选。筛查成绩不能直接用于晋升。</td></tr>
+              <tr><th scope="row">多阶段 Omni</th><td>可选的 <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/box/repos/vllm_omni/multistage_lab.py#L244"><code>MultiStageOmniLab</code></a> 管理同一服务进程域，以 <code>(stage_id, model_role, rank)</code> 定位参与者，分阶段协调执行。</td></tr>
             </tbody>
           </table>
         </div>
-      <p class="sources"><a href="./index.html#modules-05-box">Box 模块图</a> · <a href="./index.html#interfaces-05-box-control">控制面时序</a> · <a href="./index.html#interfaces-06-box-search">筛查时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/box/control.py">控制面实现</a></p>
+      <p class="sources"><a href="./index.html#modules-05-box">Box 模块图</a> · <a href="./index.html#interfaces-05-box-control">控制面时序</a> · <a href="./index.html#interfaces-06-box-search">筛查时序</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/box/control.py">控制面实现</a></p>
     </section>
     <section id="results" class="panel" aria-labelledby="results-title">
       <h2 id="results-title">AppsResultV1 与退出码</h2>
@@ -186,7 +483,7 @@
             </tbody>
           </table>
         </div>
-      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/storage/result.py">结果键、优先级与退出码</a></p>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/storage/result.py">结果键、优先级与退出码</a></p>
     </section>
     <section id="errors" class="panel" aria-labelledby="errors-title">
       <h2 id="errors-title">公开错误</h2>
@@ -196,7 +493,7 @@
         <summary>19 个 PUBLIC_ERROR_CODES</summary>
         <p><code>InvalidRequest</code>、<code>InvalidExecutionSpec</code>、<code>UnsupportedOperation</code>、<code>UnsupportedSchema</code>、<code>UnsupportedRuleVersion</code>、<code>IdentityMismatch</code>、<code>RevisionConflict</code>、<code>RequestConflict</code>、<code>AttemptInProgress</code>、<code>RecoveryRequired</code>、<code>ExecutionPersistenceError</code>、<code>ArchivePersistenceError</code>、<code>NoCommittedRecord</code>、<code>RecordNotFound</code>、<code>RecordIntegrityError</code>、<code>ArtifactUnavailable</code>、<code>ArtifactIntegrityError</code>、<code>UnsafeArtifactPath</code>、<code>AssessorError</code></p>
       </details>
-      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/contracts/_harness_errors.py">公开错误实现</a> · <a href="./problems.html#p2">文档与实现差异</a></p>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/contracts/_harness_errors.py">公开错误实现</a> · <a href="./problems.html#p2">文档与实现差异</a></p>
     </section>
     <section id="cli" class="panel" aria-labelledby="cli-title">
       <h2 id="cli-title">按用途找 CLI</h2>
@@ -213,9 +510,165 @@
           </table>
         </div>
       <p class="note">实现基线共 29 个可用顶层命令。历史 <code>campaign</code> 入口退出 2。<code>benchmarks session</code> 提供 <code>knowledge-read</code>，其动作范围小于顶层 <code>session</code>。</p>
-      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/src/inferrsi/apps/cli/arguments.py">CLI 参数</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/792b1701ad78e59b6b6ad21025da6461b5289247/docs/guides/apps-evaluate-cli.md">评测 CLI 契约</a></p>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/src/inferrsi/apps/cli/arguments.py">CLI 参数</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/guides/apps-evaluate-cli.md">评测 CLI 契约</a></p>
     </section>
     <p class="top-link"><a href="#top">回到顶部 ↑</a></p>
   </main>
+<dialog id="u-dialog" aria-labelledby="u-title">
+  <div class="u-box">
+    <div class="u-top"><strong id="u-title"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-spark"/></svg>询问 InferRSI 图集</strong><button type="button" id="u-close" aria-label="关闭"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-dismiss"/></svg></button></div>
+    <label class="u-field"><svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-search"/></svg><input type="search" id="u-input" autofocus placeholder="输入问题、组件名或指标…" aria-label="搜索图集或提问" autocomplete="off"></label>
+    <div id="u-results" aria-live="polite"></div>
+    <div class="u-note">本地检索 · 按预置主题和快照数据回答<span>Esc 关闭</span></div>
+  </div>
+</dialog>
+<script>(() => {
+  'use strict';
+  const modal = document.getElementById('u-dialog');
+  const group = document.querySelector('.u-mast .u-group');
+  const topic = group.querySelector('summary');
+  const groupLinks = [...group.querySelectorAll('a')];
+  document.addEventListener('click',event=>{
+    if(group.open && (!group.contains(event.target)||event.target.closest('a')))group.open=false;
+  });
+  document.addEventListener('focusin',event=>{
+    if(group.open&&!group.contains(event.target))group.open=false;
+  });
+  group.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&group.open){
+      event.preventDefault();group.open=false;topic.focus();return;
+    }
+    if(!['ArrowDown','ArrowUp'].includes(event.key))return;
+    event.preventDefault();
+    group.open=true;
+    const at=groupLinks.indexOf(document.activeElement),n=groupLinks.length;
+    groupLinks[event.key==='ArrowDown'?(at+1)%n:(at<0?n-1:(at+n-1)%n)].focus();
+  });
+  const input = document.getElementById('u-input');
+  const list = document.getElementById('u-results');
+  const dash = window.communitySnapshot;
+  const onAtlas=document.body.dataset.screen==='rsi';
+  const compareTopics=['B 胜 C 败，D 从哪里开始？','知识库怎么把建议交给 Harness？','哪些 RSI 项目值得对照？','社区的合入量怎么变化？'];
+  const dataTopics=['评审量和合入量的变化一致吗？','哪些日期影响了合入量？','新建 PR 和合入量差多少？','评审主要集中在哪些账号？','首次评审需要多久？','知识库怎么把建议交给 Harness？'];
+  const topics=dash?dataTopics:compareTopics;
+  const library=[
+    {test:/知识库|知识交付|find|read|indexer|回执|知识协作|知识检索|知识环|knowledge/,title:'知识交付与使用决定',text:'设计提案让 Indexer 登记条件和版本，Manager 核对交付范围，Agent 记录采用或拒用的理由。交付记录能证明材料已返回，实际增益还要单独复测。',href:'./rsi.html#seq-knowledge',label:'对照知识协作时序'},
+    {test:/abcd|顺序|起点|候选|父本|b胜|c败|从哪|继承|轮次/,title:'执行顺序与代码继承',text:'假设 B 胜出、C 落选，按提案，D 只能从 B 的副本开始。C 的失败经验仍可引用。上一轮未结算或起点不符时，Manager 暂停放行。',href:'./rsi.html#seq-abcd',label:'看 A → B → C → D 时序'},
+    {test:/状态机|放行|重试|执行约束|阶段|manager/,title:'轮次放行状态机',text:'提案由 Manager 锁定轮次和胜者，检查起点及引用，冻结候选后才执行。原样重试另记尝试号，内容变更须重新提交。',href:'./rsi.html#states',label:'检查阻断与恢复路径'},
+    {test:/双环|抽象|执行环|协作|harness/,title:'知识与执行的双环模型',text:'执行环决定下一版从谁派生、能否晋升。知识环决定经验的适用条件和回写范围。提案用冻结候选和每次尝试的证据连接两环。',href:'./rsi.html#model',label:'查看双环模型'},
+    {test:/^corsi$/,title:'CO-RSI 的编排边界',text:'搜索层选择父本、配置预算并记录版本，任务执行与测量由适配的运行环境承担。',href:'./rsi.html#map-co',label:'看 CO-RSI 架构和时序'},
+    {test:/^geak$/,title:'GEAK 的两层验证',text:'先看单个内核的正确性和性能，再看接回服务后端到端的收益。两层评测的对象和口径不同。',href:'./rsi.html#map-geak',label:'看 GEAK 架构和时序'},
+    {test:/^openevolve$/,title:'OpenEvolve 的种群搜索',text:'父本决定本轮从哪段程序起步，参考程序提供其他思路。评估结果影响候选能否留在种群中。',href:'./rsi.html#map-oe',label:'看 OpenEvolve 架构和时序'},
+    {test:/^infrarsi$/,title:'InfraRSI 的筛查与采纳',text:'搜索阶段在预算内筛选候选。判断能否在项目中采纳，还要看独立验证提供的证据。',href:'./rsi.html#map-infra',label:'看 InfraRSI 架构和时序'},
+    {test:/corsi|geak|openevolve|infrarsi|值得|项目|代码仓|仓库|对照|追踪|跟踪/,title:'四个项目的架构取舍',text:'CO-RSI 展示搜索编排与版本上下文，GEAK 展示内核与服务的分层验证，OpenEvolve 区分父本和参考程序，InfraRSI 分开候选筛查与项目采纳。',href:'./rsi.html#model',label:'比较各项目的职责分工'},
+    {test:/证据|终评|噪声|漂移|复测|evaluator/,title:'终评与测量漂移',text:'终评使用全新的尝试，单步比较晋升时的父本，累计比较基线 A。检查两次执行条件是否一致，再判断结果能否复现。',href:'./rsi.html#noise',label:'查看终评推演'},
+    {test:/接口|返回|cli|退出码|端口|api|box/,title:'接口契约',text:'接口页按公开端口、交接物、返回值与错误分类组织，提供对应的时序图。',href:'./interfaces.html',label:'查看接口契约'},
+    {test:/架构评审|风险|缺口|问题|缺陷|复现|错误/,title:'架构评审',text:'架构评审按版本记录设计风险、证据和修复建议。P9 解释知识库为何查得到却读不回，P10 检查下一轮从哪份代码开始。',href:'./problems.html',label:'查看架构评审'},
+    {test:/全景|架构|系统|模块|benchmark|apps/,title:'系统边界',text:'Apps 负责装配，Benchmark 固定评测规则，Harness 执行取证，离线评测按协议裁决。',href:'./index.html#overall',label:'打开架构全景'}
+  ];
+  const routes=[
+    ['架构全景 · 系统边界','./index.html#overall','apps benchmark 系统架构 总览'],
+    ['Harness 组件','./index.html#components','manager executor evaluator analyzer indexer'],
+    ['接口契约 · 会话与评测','./interfaces.html','cli 退出码 端口 接口'],
+    ['Box · 控制面与运行边界','./interfaces.html#box','设备'],
+    ['架构评审 · 风险与证据','./problems.html','评审问题 缺陷 复现'],
+    ['RSI 对照 · 当前与提案','./rsi.html#arch','前后 修改 架构'],
+    ['双环模型 · 知识与执行','./rsi.html#model','抽象 参考 项目'],
+    ['放行状态机','./rsi.html#states','重试 条件 manager 顺序'],
+    ['知识协作时序','./rsi.html#seq-knowledge','knowledge indexer harness 交付'],
+    ['A → B → C → D 时序','./rsi.html#seq-abcd','abcd 顺序 父本'],
+    ['CO-RSI · 可编程编排','./rsi.html#map-co','corsi'],
+    ['GEAK · 内核与服务','./rsi.html#map-geak','两层验证'],
+    ['OpenEvolve · 岛屿种群','./rsi.html#map-oe','演化 参考程序'],
+    ['InfraRSI · 搜索与验证','./rsi.html#map-infra','预算'],
+    ['社区进展 · 开发趋势','./community.html','pr 合入 新建 完成 issue 对比 评审 review'],
+    ['贡献构成与评审效率','./community.html#d-full','bot 时间 首评'],
+    ['常驻 Bot · 评审与批准','./community.html#d-bot-list','approve 账号 复核'],
+    ['其他贡献账号','./community.html#d-people','贡献者 账号 排名']
+  ];
+  const node=(parent,tag,text,cls)=>{
+    const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;
+  };
+  const glyph=id=>{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','u-icon');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.75');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('fill','none');
+    const use=document.createElementNS(svg.namespaceURI,'use');use.setAttribute('href','#u-'+id);svg.append(use);return svg;
+  };
+  function bind(link,href){
+    link.href=href;
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey)return;
+      modal.close();
+      if(dash&&href.startsWith('#')){event.preventDefault();dash.open(href.slice(1))}
+    });
+  }
+  function option(title,href){
+    const el=node(list,href?'a':'button',null,'u-option');
+    el.append(glyph(href?'layers':'spark'));node(el,'span',title);el.append(glyph(href?'up':'arrow'));
+    if(href)bind(el,href);
+    else{
+      el.type='button';
+      el.onclick=()=>{input.value=title;render();input.focus()};
+    }
+  }
+  const clean=s=>s.toLowerCase().replace(/[\s·/，。：\-→!?！？、]+/g,'');
+  function render(){
+    const raw=input.value.trim(),q=clean(raw);
+    list.replaceChildren();
+    if(!q){
+      node(list,'small',dash?'从当前快照提问':'常用问题');
+      topics.forEach(t=>option(t));
+      node(list,'small','快速跳转');
+      (dash?[5,7,17]:onAtlas?[6,7,14]:[0,2,5,14]).forEach(i=>option(routes[i][0],routes[i][1]));
+    }else{
+      const exact=routes.filter(([name,,extra])=>clean(name+' '+extra).includes(q));
+      const review=q.match(/^(?:架构评审|评审问题)?p(1[0-4]|[1-9])$/);
+      if(review){
+        const id=review[1];
+        option('架构评审 · P'+id,'./problems.html#p'+id);
+        return;
+      }
+      const found=library.find(item=>item.test.test(q));
+      const community=/社区|合入量|常驻|bot|贡献|趋势|哪些日期|首评|评审量/.test(q);
+      let ans=found;
+      if(!found||community)ans=dash?.answer(raw)||found;
+      if(!dash&&community&&!found)ans={title:'按社区快照查看变化',text:'社区进展可以比较两个连续的 7 天，按天拆解合入和评审变化。账号贡献及耗时使用完整的 14 天数据。',label:'查看社区进展',href:'./community.html'};
+      if(ans){
+        const box=node(list,'div',null,'u-answer');node(box,'b',ans.title);node(box,'p',ans.text);
+        bind(node(box,'a',ans.label+' ↗'),ans.href);
+      }
+      if(exact.length){
+        node(list,'small','匹配的视图');
+        exact.slice(0,6).forEach(([t,url])=>option(t,url));
+      }else if(!ans){
+        node(list,'small','没有匹配的本地内容，试试这些问题');
+        topics.slice(0,4).forEach(t=>option(t));
+      }
+    }
+    list.scrollTop=0;
+  }
+  function open(value=''){
+    if(document.querySelector('dialog[open]'))return;
+    input.value=value;render();modal.showModal();input.focus();input.select();
+  }
+  input.addEventListener('input',render);
+  document.querySelectorAll('[data-ask]').forEach(button=>button.addEventListener('click',()=>open(button.dataset.ask)));
+  document.getElementById('u-close').onclick=()=>modal.close();
+  modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+  document.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!modal.open)open();else input.focus();return}
+    if(!modal.open)return;
+    if(e.key==='Escape'){e.preventDefault();modal.close();return}
+    const items=[input,...list.querySelectorAll('a,button')];
+    const idx=items.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();items[(idx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+    }
+    if(e.key==='Enter'&&idx===0&&items.length>1){e.preventDefault();items[1].click()}
+  });
+})();
+</script>
 </body>
 </html>

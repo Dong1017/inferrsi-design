@@ -1,5 +1,5 @@
 %% title: 系统全景
-%% source: src/inferrsi/apps/api.py, src/inferrsi/harness/README.md, src/inferrsi/box/README.md, docs/guides/module-layout.md
+%% source: src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_state.py, src/inferrsi/apps/api.py, src/inferrsi/harness/README.md, src/inferrsi/box/README.md, docs/guides/module-layout.md
 %% link: node apps -> modules-01-apps
 %% link: node benchmark -> modules-02-benchmark
 %% link: node Harness -> modules-03-harness
@@ -14,7 +14,7 @@
 %% link: node profiler -> components-07-profiler
 %% link: edge app_assess app_execute run_target save_record -> interfaces-01-evaluation
 %% link: edge app_session run_round stage_decision -> interfaces-02-session
-%% link: edge app_knowledge deliver_knowledge -> interfaces-03-knowledge
+%% link: edge app_knowledge deliver_knowledge query_knowledge -> interfaces-03-knowledge
 %% link: edge read_trace -> interfaces-04-profiling
 %% link: edge box_channel -> interfaces-05-box-control
 %% link: edge box_search -> interfaces-06-box-search
@@ -37,8 +37,9 @@ flowchart TB
         executor --> serving("Serving / Box Search"):::execution
     end
 
+    indexer query_knowledge@<-->|"检索 · 固定读取"| knowledge
     Harness run_target@-->|"Executor · 执行"| target("执行靶<br/>项目检查 · 题包 Worker · 推理设备"):::neutral
-    Harness box_search@-->|"Serving · 候选筛查"| Box
+    Harness box_search@-->|"Serving · 筛查 / 正式轮次"| Box
 
     subgraph Box["Box · 靶侧运行时"]
         direction LR

@@ -1,5 +1,5 @@
-%% title: Harness → Box · 候选筛查
-%% source: src/inferrsi/harness/executor/serving/box_search.py#L2238, docs/guides/service-reuse-campaigns.md, src/inferrsi/harness/manager/_service_search.py
+%% title: Harness → Box · 筛查与正式轮次
+%% source: src/inferrsi/harness/executor/serving/box_search.py#L2467-L2497, docs/guides/service-reuse-campaigns.md, src/inferrsi/harness/manager/_service_search.py, src/inferrsi/harness/executor/serving/box_search.py#L249, src/inferrsi/harness/executor/serving/box_search.py#L1336
 sequenceDiagram
     participant U as CLI / Python
     participant M as Manager
@@ -39,5 +39,15 @@ sequenceDiagram
         B-->>E: 清理回执
         E-->>M: 筛查结果 · search_only
         M-->>U: 筛查记录
-        Note over U,E: 选中候选进入独立正式轮次确认
+    end
+
+    opt 另行提交正式轮次且获准使用 box_round
+        U->>M: session round · 提交冻结候选
+        M->>E: 核对正式轮次计划与注册条件
+        E->>B: 使用正式适配器执行独立测量
+        E->>V: 提交本轮阶段证据
+        V-->>E: 阶段结论
+        E->>B: settle_round · 按结论保留或还原
+        E-->>M: 正式执行证据与清理结果
+        Note over M,V: search_only 数据不直接用于晋升
     end

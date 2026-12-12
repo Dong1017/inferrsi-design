@@ -1,7 +1,8 @@
 %% title: Evaluator
-%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/evaluator/__init__.py
+%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/evaluator/__init__.py, src/inferrsi/apps/workflows/session.py#L55-L86, src/inferrsi/harness/executor/_task_protocol.py#L204
 flowchart TB
     evidence("样本 · 阶段回执"):::execution --> evaluate("Evaluator"):::decision
-    rules("冻结规则<br/>项目检查 / 题包裁决"):::neutral --> evaluate
+    rules("冻结规则<br/>项目检查 · 服务阶段"):::neutral --> evaluate
+    evaluate -->|"题包评测委派"| packaged("Executor<br/>assess_packaged_task"):::execution
     evaluate --> stage("下一阶段"):::execution
     evaluate --> verdict("PASS / FAIL<br/>INCONCLUSIVE"):::decision

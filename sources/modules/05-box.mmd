@@ -1,5 +1,5 @@
 %% title: Box · 靶侧运行时
-%% source: src/inferrsi/box/control.py, src/inferrsi/box/endpoint.py, src/inferrsi/box/kernel/witness.py#L119, src/inferrsi/harness/executor/serving/box_resident.py
+%% source: src/inferrsi/box/control.py, src/inferrsi/box/endpoint.py, src/inferrsi/box/kernel/witness.py#L119, src/inferrsi/harness/executor/serving/box_resident.py, src/inferrsi/box/repos/vllm_omni/multistage_lab.py#L244
 %% link: node box -> interfaces-05-box-control
 %% link: node harness -> interfaces-06-box-search
 flowchart TB
@@ -10,4 +10,5 @@ flowchart TB
     endpoint --> journal("TransactionLog<br/>安装 · 回滚 · 撤销"):::decision
     endpoint --> witness("WitnessWindow / observe<br/>请求结果 · 目标命中"):::analysis
     adapter("vLLM-Ascend / vLLM-Omni<br/>可选原生适配"):::neutral -.-> lab
+    omni("可选 MultiStageOmniLab<br/>按 stage_id · model_role · rank 协调"):::neutral -.->|"多阶段 Omni"| lab
     supervisor("可选常驻 Supervisor<br/>独立进程 · AF_UNIX"):::neutral -.->|"设备租约与热父进程"| lab
