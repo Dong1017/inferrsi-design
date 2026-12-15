@@ -1,9 +1,11 @@
 %% title: Knowledge
-%% source: src/inferrsi/knowledge/atomic/knowledge_operations.py#L652, src/inferrsi/knowledge/atomic/knowledge_store.py#L43, docs/guides/knowledge/knowledge-layout.md
+%% source: src/inferrsi/knowledge/atomic/knowledge_operations.py#L697, src/inferrsi/knowledge/atomic/knowledge_store.py#L43, docs/guides/knowledge/knowledge-layout.md, src/inferrsi/knowledge/atomic/records.py#L303-L344, src/inferrsi/harness/records/decision_capture.py#L108-L144
 flowchart TB
     sources("Skill · Case · Record"):::neutral --> snapshot("已验证知识快照"):::knowledge
     snapshot --> browse("L0<br/>任务导航"):::neutral
     snapshot --> find("Find<br/>匹配知识卡"):::knowledge
+    scope("有适用条件的 Record<br/>目标事实 · 适用范围"):::analysis -->|"按请求判断"| find
     find -.->|ref + 修订| read("Read / Resource<br/>读取原文与附件"):::knowledge
+    read -->|"固定决策与来源"| proof("交付凭据<br/>供会话引用时复核"):::control
     snapshot --> collect("Collect<br/>条件筛选 · 组装上下文"):::knowledge
     store("KnowledgeStore<br/>create / update / history"):::control -->|CAS| snapshot

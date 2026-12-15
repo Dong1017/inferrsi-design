@@ -463,6 +463,28 @@ main section:not(#archive section){margin-top:35px}section[id]>.lead{font-size:1
 }
 @media print{.sys5>div[hidden]{display:block!important}.schematic5{display:block}.mobile5{display:none}.sys5,.data5{break-inside:avoid}}
 </style>
+<style id="ir-briefing">
+.ir-review{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 26px;align-items:center;width:100%;position:relative;margin:16px 0 20px;padding:20px 24px;background:linear-gradient(105deg,#ecf9f6,#f8fcfa 68%,#eef5fb);border:1px solid #cce6df;border-radius:16px;color:#143d3e;text-align:left;scroll-margin-top:110px}
+.ir-review *{box-sizing:border-box}
+.ir-review .ir-k{display:block;font-size:12px;letter-spacing:.08em;line-height:1.55;color:#08715f;font-weight:690;margin:0 0 5px}
+.ir-review .ir-lead strong{font-size:clamp(17px,1.6vw,23px);line-height:1.46;letter-spacing:0;display:block;color:#123e3c;font-weight:720;overflow-wrap:anywhere}
+.ir-review .ir-lead p,.ir-review .ir-more{margin:5px 0 0;padding:0;font-size:14px;line-height:1.78;color:#415c65;overflow-wrap:anywhere}
+.ir-review .ir-actions,.ir-review .ir-more{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.ir-review .ir-actions{justify-content:flex-start;max-width:315px}
+.ir-review a,.ir-help a{font-weight:630;color:#086d61;text-underline-offset:4px;text-decoration:none;white-space:normal;overflow-wrap:anywhere;border:0;line-height:1.6}
+.ir-review a:is(:focus-visible,:hover),.ir-help a:is(:focus-visible,:hover){text-decoration:underline;color:#005849}
+.ir-review .ir-actions a{display:inline-flex;font-size:14px;align-items:center;min-height:36px}
+.ir-review .ir-actions .ir-primary{padding:9px 16px;background:#006d5d;color:white;border-radius:9px;font-weight:670}
+.ir-review .ir-actions .ir-primary:is(:hover,:focus-visible){background:#005548;color:#fff}
+.ir-review .ir-more{margin:2px 0 0;border-top:1px solid #cee3dd;padding-top:11px;grid-column:1/-1;gap:6px 19px;font-size:13px}
+.ir-review .ir-more b{color:#5d727a;font-size:12px}
+.ir-review.ir-thin{padding:14px 20px;gap:8px 22px;margin:12px 0 16px}
+.ir-review.ir-thin .ir-lead strong{font-size:17px}
+.ir-help{font-size:14px;line-height:1.7;color:#46616a;overflow-wrap:anywhere}
+.u-mast nav .u-children{max-height:calc(100dvh - 130px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:860px){.ir-review,.ir-review.ir-thin{grid-template-columns:minmax(0,1fr);gap:10px;padding:15px 16px}.ir-review .ir-actions{max-width:100%}.ir-review .ir-more{gap:6px 14px}.ir-review .ir-lead p{font-size:13.5px}}
+@media print{.ir-review{break-inside:avoid;background:white}.ir-review .ir-actions .ir-primary{background:white;color:#005849;border:1px solid}}
+</style>
 </head>
 <body id="top">
 <header><div class="wrap">
@@ -545,10 +567,14 @@ main section:not(#archive section){margin-top:35px}section[id]>.lead{font-size:1
 <nav aria-label="架构目录"><a href="#top" aria-current="location">架构决策</a><a href="#compare5">实验复算</a><a href="#design5">目标架构</a><a href="#rounds5">去留条件</a></nav>
 <a class="goto" href="https://dong1017.github.io/inferrsi-design/">架构全景 ↗</a></div></header>
 <main class="wrap">
-<div class="hero hero5"><div><div class="eyebrow">InferRSI　 /　架构决策　·　2026.12.12</div>
+<aside class="ir-review ir-thin" aria-label="2026.12.15　/　联合设计提案 · 待评审" >
+  <div class="ir-lead"><span class="ir-k">2026.12.15　/　联合设计提案 · 待评审</span><strong>沿用外部搜索时，InferRSI 仍需独立判断收益</strong><p>新提案把跨版本对照放在 Apps，单次会话留给 Manager。常规 Trace 无法辨明实际执行分支时，再由 Omni 补证。下方保留原适配方案与当时的复算结果。</p></div>
+  <div class="ir-actions"><a class="ir-primary" href="./review-20261215.html?route=all#p13">新旧架构 ↗</a><a href="./review-20261215.html?route=all#p20">取舍依据</a></div><div class="ir-more"><b>讨论依据</b><a href="./review-20261215.html?route=all#p5">探索与验收</a><a href="./review-20261215.html?route=all#p12">引擎观测边界</a><a href="./review-20261215.html?route=all#p19">两层评测</a><a href="./index.html">当前实现</a></div>
+</aside>
+<div class="hero hero5"><div><div class="eyebrow">InferRSI　 /　架构决策　·　2026.12.12 专题存档</div>
 <h1>有了 Red 和 CO-RSI，<br class="tight5">InferRSI 还要自建什么？</h1>
 <p>建议先做适配。服务协议吻合就用 Red，通用搜索优先接 CO-RSI。<br class="line5">保留已有的设备执行和任务复测能力，暂缓扩建第三套通用搜索框架。</p></div>
-<div class="meta"><span class="tag">讨论稿 · 尚未迁移</span><br><a href="#rounds5">三个架构视角 × 三轮质询 ↓</a></div></div>
+<div class="meta"><span class="tag">当时的适配方案</span><br><a href="#rounds5">三个架构视角 × 三轮质询 ↓</a></div></div>
 <div class="panel options5">
 <div class="pick5" role="group" aria-label="对照三种任务的最小方案">
 <button data-route5="0" aria-pressed="true"><span>01　单一服务调优</span><strong>RedRSI-Serve</strong><small>协议吻合时，零新增依赖</small></button>

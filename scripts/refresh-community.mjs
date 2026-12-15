@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 const owner = 'InferMatrixLab';
 const repository = 'InferRSI';
 const scope = 'repo:' + owner + '/' + repository;
-const botLogins = ['Dong1017', 'zengchuang-hw', 'amy-why-3459', 'Bounty-hunter', 'david6666666'];
+const botLogins = ['Dong1017', 'zengchuang-hw', 'amy-why-3459', 'Bounty-hunter', 'david6666666', 'JingjingWu6', 'jiangkuaixue123'];
 const dayMs = 24 * 60 * 60 * 1000;
 const shanghaiOffset = 8 * 60 * 60 * 1000;
 const actorFields = 'author { login __typename }';

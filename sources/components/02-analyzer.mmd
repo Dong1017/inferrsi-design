@@ -1,6 +1,8 @@
 %% title: Analyzer
-%% source: src/inferrsi/harness/analyzer/__init__.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L363
+%% source: src/inferrsi/harness/analyzer/__init__.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L435-L454, src/inferrsi/harness/analyzer/profile_diagnostics.py#L368-L415
 flowchart TB
     agent("Agent<br/>报告瓶颈"):::neutral --> analyzer("Analyzer<br/>校验诊断输入"):::analysis
     measurements("测量摘要<br/>可附 Profile"):::execution --> analyzer
+    matched("同一组配对 Trace<br/>固定清单与测量条件"):::neutral --> replay("复用回放结果<br/>比较不同分析策略"):::analysis
+    replay --> analyzer
     analyzer --> manager("Manager<br/>绑定诊断 ID 与条件纪元"):::control

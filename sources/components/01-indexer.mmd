@@ -1,13 +1,15 @@
 %% title: Indexer
-%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/indexer/refs.py, src/inferrsi/harness/indexer/ranking.py, src/inferrsi/harness/manager/_state.py#L667-L682, src/inferrsi/harness/manager/_state.py#L838-L850
+%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/indexer/refs.py, src/inferrsi/harness/indexer/ranking.py, src/inferrsi/harness/manager/_state.py#L671-L686, src/inferrsi/harness/manager/_state.py#L847-L861, src/inferrsi/harness/records/decision_capture.py#L108-L144
 flowchart TB
     manager("Manager<br/>会话、诊断与参照"):::control --> find("find.py<br/>准备查找"):::knowledge
     find --> ranking("ranking.py<br/>解析冻结排序"):::analysis
     find <-->|"查询 · 固定结果"| channel("内置 Knowledge / 已启用外部渠道"):::knowledge
+    find -.->|"会话内按适用条件检索"| scoped("封存的本地知识<br/>固定目标事实与判断"):::analysis
+    scoped --> ledger
     find --> ledger("Manager<br/>登记 Find 收据"):::control
     ledger --> check{"重开 Find<br/>诊断与参照是否匹配"}:::decision
-    check -->|"不匹配"| reject("拒绝读取<br/>无阶段时会漏存参照编号"):::neutral
+    check -->|"不匹配"| reject("拒绝读取<br/>核对诊断与参照编号"):::neutral
     check -->|"匹配"| read("read.py<br/>核对命中、版本与来源"):::knowledge
     read <-->|"固定引用或外部读取参数"| channel
-    read --> delivery("Manager<br/>保留交付收据"):::control
+    read --> delivery("Manager<br/>登记交付与适用性凭据"):::control
     delivery -->|"轮次声明引用时"| refs("refs.py<br/>核验交付与材料归属"):::neutral

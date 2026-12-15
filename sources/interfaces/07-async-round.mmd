@@ -1,0 +1,28 @@
+%% title: 异步轮次 · 提交、只读进度与最终结算
+%% source: src/inferrsi/apps/cli/arguments.py#L385-L402, src/inferrsi/harness/manager/_state.py#L3759-L3766, src/inferrsi/harness/manager/_async_round.py#L407-L592, tests/harness/test_async_box_round.py
+sequenceDiagram
+    participant A as Agent / CLI
+    participant M as Manager
+    participant W as 后台 Worker
+    participant R as 进度与会话状态
+    Note over A,W: 常驻 Box · service_reuse · 关闭静态候选检查
+    A->>M: session round --async
+    M->>M: 加锁、封存候选、登记 pending
+    M->>W: 启动本次尝试
+    M-->>A: attempt_id · 仅确认提交
+    W->>R: 写入 progress.json
+    opt 等待测量信号
+        A->>M: session wait --attempt ID --until measured
+        M->>R: 只读核对尝试编号、进度与工作锁
+        M-->>A: 可能已早退 · 只用于准备后续工作
+    end
+    A->>M: session wait --attempt ID --until settled
+    alt 已结算
+        W->>R: 写入会话结果并释放工作锁
+        M->>R: 读取对应尝试及当前会话状态
+        M-->>A: 检查裁决、质量和阻断原因
+    else 进程已退出且未结算
+        M-->>A: 报告异常 · 另行检查并恢复
+    else 等待超时
+        M-->>A: 退出码 124 · 可按原编号继续查询
+    end

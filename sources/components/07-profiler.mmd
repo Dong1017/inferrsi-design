@@ -1,7 +1,11 @@
 %% title: Profiler
-%% source: docs/guides/profiler.md, src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11
+%% source: docs/guides/profiler.md, src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/profiler/summary.py#L208-L228, src/inferrsi/box/repos/vllm_common/http_lab.py#L1372-L1446
+%% link: node replay ranks uds -> interfaces-04-profiling
 flowchart TB
     plan("冻结剖析计划<br/>工作负载 · 采集窗口"):::neutral --> capture("采集 Trace<br/>HTTP · script · wrap"):::execution
+    plan --> uds("常驻 vLLM 服务<br/>控制器 UDS 启停采集"):::execution
+    uds --> receipt
     capture --> receipt("ProfileReceipt<br/>绑定运行与 Trace 摘要"):::control
     receipt --> replay("profile summarize / compare<br/>校验证据 · 离线解码"):::analysis
+    replay -->|"多 Trace 归档"| ranks("按卡汇总活跃时长<br/>不跨时钟相减"):::analysis
     replay --> diagnosis("阶段覆盖 · 热点 · 诊断证据"):::decision

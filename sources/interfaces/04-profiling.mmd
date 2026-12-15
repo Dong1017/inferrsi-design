@@ -1,5 +1,5 @@
 %% title: 剖析证据 · 采集 → 归档 → 离线回放
-%% source: src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L363
+%% source: src/inferrsi/harness/records/profile_evidence.py, src/inferrsi/harness/analyzer/profile.py#L11, src/inferrsi/harness/analyzer/profile_diagnostics.py#L435-L454, src/inferrsi/harness/profiler/summary.py#L208-L228, src/inferrsi/apps/cli/profile.py#L153-L182, src/inferrsi/box/repos/vllm_common/http_lab.py#L1372-L1446
 sequenceDiagram
     participant U as CLI / 会话
     participant C as 服务采集
@@ -8,6 +8,9 @@ sequenceDiagram
 
     rect rgb(236, 246, 245)
         U->>C: 按冻结计划采集<br/>服务内嵌采集 / session profile
+        opt 支持原生采集的常驻 vLLM 服务
+            C->>C: 通过控制器 UDS 启停采集
+        end
         C->>R: retain_profile(root, source, receipt)
         R-->>C: 固定 ProfileReceipt 与 Trace 摘要
     end
@@ -18,8 +21,11 @@ sequenceDiagram
         R-->>P: 已验证字节 · 记录的 decoder_version
         alt summarize
             P->>P: replay_profile · 解码固定 Trace
+        else summarize --cross-rank
+            P->>P: 逐成员统计设备忙时 · 分列覆盖不足的 Trace
+            Note over P: 各卡时间戳不相减
         else compare
-            P->>P: compare_manifest · 对齐配对阶段
+            P->>P: compare_manifest · 按配对清单回放
         end
         P-->>U: 覆盖范围 · 热点 / 配对结果
     end

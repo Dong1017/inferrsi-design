@@ -1,9 +1,15 @@
 %% title: Manager
-%% source: src/inferrsi/harness/manager/__init__.py, src/inferrsi/harness/manager/_requests.py, src/inferrsi/harness/manager/_session.py
+%% source: src/inferrsi/harness/manager/__init__.py, src/inferrsi/harness/manager/_requests.py, src/inferrsi/harness/manager/_session.py, src/inferrsi/harness/manager/_async_round.py#L407-L571, src/inferrsi/harness/manager/_state.py#L3760-L3766
+%% link: node attempt hint result -> interfaces-07-async-round
 flowchart TB
     plan("准入 · 冻结计划"):::neutral --> manager("Manager<br/>登记轮次与预算"):::control
-    manager --> run("执行 · 评测"):::execution
+    manager -->|"同步"| run("执行 · 评测"):::execution
+    manager -->|"常驻 Box 异步提交"| attempt("封存候选<br/>返回尝试编号"):::execution
+    attempt --> worker("后台测量 · 质量检查"):::execution
+    worker -.->|"只读进度"| hint("wait · measured<br/>不据此晋升"):::neutral
+    worker -->|"结算"| retain
     run --> retain("留存回执 · 择优"):::control
     retain -.->|Agent 编辑候选| manager
     retain --> final("独立复测"):::decision
+    retain -.->|"wait · settled"| result("核对结果与阻断原因"):::analysis
     manager --> recovery("待处理工作 · 恢复"):::neutral

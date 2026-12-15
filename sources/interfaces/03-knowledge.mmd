@@ -1,5 +1,5 @@
 %% title: 知识检索 · Find、固定 Read、外部与委派
-%% source: src/inferrsi/harness/manager/_state.py#L667-L682, src/inferrsi/harness/manager/_state.py#L815-L850, src/inferrsi/harness/indexer/refs.py#L8-L84, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L181-L188, src/inferrsi/harness/manager/_session_assist.py#L68-L113
+%% source: src/inferrsi/harness/manager/_state.py#L671-L686, src/inferrsi/harness/manager/_state.py#L824-L861, src/inferrsi/harness/indexer/refs.py#L8-L92, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L181-L185, src/inferrsi/harness/manager/_session_assist.py#L68-L113, src/inferrsi/harness/records/decision_capture.py#L58-L144, src/inferrsi/knowledge/atomic/records.py#L303-L344
 sequenceDiagram
     participant U as Agent / CLI
     participant A as Apps
@@ -10,6 +10,10 @@ sequenceDiagram
     U->>A: find QUERY --session DIR
     A->>I: knowledge_operation(find)
     I->>K: 查询并冻结排序
+    opt 按 Record 适用条件检索
+        I->>K: 提供目标事实 · 限封存的本地来源
+        K-->>I: 固定判断与来源
+    end
     opt 已启用外部渠道
         I->>X: 搜索
         X-->>I: locator 等读取参数
@@ -27,6 +31,9 @@ sequenceDiagram
                 I->>K: 固定 ref + revision · read_hit 或封存源读取
             else 外部结果
                 I->>X: 用返回的 read_args 读取 locator / 页
+            end
+            opt 含适用性判断的 Record
+                I->>I: 核对目标、版本与所交付内容
             end
             I-->>U: 内容与 Read 收据
             opt 轮次声明知识引用
@@ -50,8 +57,8 @@ sequenceDiagram
     end
 
     opt 读取主任务说明 · 与会话检索分开
-        U->>A: read --task NAME 或 skills enter NAME
-        A-->>U: 同一任务的 name 与 instructions
+        U->>A: read --task NAME
+        A-->>U: 任务的 name 与 instructions
         Note over U,A: 不使用会话 search_ref，也不产生会话交付凭据
     end
 

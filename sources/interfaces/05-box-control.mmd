@@ -1,5 +1,5 @@
 %% title: Box 接口 · 安装 → 核验 → 撤销
-%% source: src/inferrsi/box/control.py#L131, src/inferrsi/box/endpoint.py, src/inferrsi/box/protocol.py
+%% source: src/inferrsi/box/control.py#L140, src/inferrsi/box/endpoint.py, src/inferrsi/box/protocol.py, src/inferrsi/box/README.md#L45-L60, tests/box/vllm_omni/test_omni_multistage.py#L2590
 sequenceDiagram
     participant U as Python 调用方
     participant B as Box
@@ -25,7 +25,9 @@ sequenceDiagram
         U->>B: install(PatchSpec)
         B->>L: exchange
         L->>E: install
-        E->>E: 验证基线并提交补丁
+        E->>E: 核验基线、目标策略与实际加载的分支
+        Note over B,E: 现有字段的类型注解需结构发现 · 仅回读元数据不能证明执行
+        E->>E: 各参与者核验通过后提交补丁
         E-->>L: 安装回执 · 新激活
         L-->>B: 安装回执
         B-->>U: 核验后的安装结果

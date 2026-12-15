@@ -1,5 +1,5 @@
 %% title: 受管优化会话 · 启动 → 轮次 → 收尾
-%% source: src/inferrsi/harness/manager/_state.py#L503-L507, src/inferrsi/harness/manager/_state.py#L562-L575, src/inferrsi/harness/manager/_sequential_project.py#L36-L43, src/inferrsi/harness/manager/_session.py#L296-L356, src/inferrsi/harness/manager/_sequential_project.py#L794-L902, src/inferrsi/harness/evaluator/project.py#L215-L255, tests/harness/test_sequential_project.py#L456-L488, src/inferrsi/harness/manager/_session.py#L185-L236, src/inferrsi/harness/manager/_session.py#L428-L458, src/inferrsi/harness/manager/_sequential_project.py#L499-L522
+%% source: src/inferrsi/harness/manager/_state.py#L505-L509, src/inferrsi/harness/manager/_state.py#L564-L577, src/inferrsi/harness/manager/_sequential_project.py#L36-L43, src/inferrsi/harness/manager/_session.py#L311-L371, src/inferrsi/harness/manager/_sequential_project.py#L794-L902, src/inferrsi/harness/evaluator/project.py#L215-L255, tests/harness/test_sequential_project.py#L456-L488, src/inferrsi/harness/manager/_session.py#L194-L245, src/inferrsi/harness/manager/_session.py#L443-L474, src/inferrsi/harness/manager/_sequential_project.py#L499-L522, src/inferrsi/harness/manager/_async_round.py#L428-L455
 sequenceDiagram
     participant Agent
     participant Apps
@@ -48,6 +48,7 @@ sequenceDiagram
             Apps-->>Agent: 轮次状态与证据引用
         end
     end
+    Note over Agent,M: 上图按同步轮次展开。常驻 Box 可异步提交，另见异步时序
     opt 视模式、阶段与参数可用，轮间也可触发
         Agent->>Apps: resume / refresh-references
         Apps->>M: ResumeSession / RefreshSessionReferences
