@@ -1,10 +1,14 @@
 # InferRSI Design
 
+**2026-12-15 · 推理优化与 vLLM‑Omni 联合设计**　[阅读全文](https://dong1017.github.io/inferrsi-design/review-20261215.html?route=all#p1) · [七页主讲](https://dong1017.github.io/inferrsi-design/review-20261215.html#p1) · [架构调研](https://dong1017.github.io/inferrsi-design/review-20261215.html?route=all#p5) · [新旧架构](https://dong1017.github.io/inferrsi-design/review-20261215.html?route=all#p13)
+
+页面右上角可以复制当前页链接。选择「反馈本页」会打开带页码和链接的 GitHub 议题草稿，由评阅人确认提交。
+
 [架构全景](https://dong1017.github.io/inferrsi-design/) · [接口契约](https://dong1017.github.io/inferrsi-design/interfaces.html) · [架构评审](https://dong1017.github.io/inferrsi-design/problems.html) · [架构决策](https://dong1017.github.io/inferrsi-design/decision.html) · [RSI 对照](https://dong1017.github.io/inferrsi-design/rsi.html) · [社区进展](https://dong1017.github.io/inferrsi-design/community.html)
 
 ## 维护图集
 
-顶栏的「系统架构」包含架构全景、接口契约和架构评审。「RSI 对照」和「社区进展」分别展示项目对照与社区统计。五个页面左上角复用 [InferRSI 浅色 Logo](https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/assets/logo/inferrsi-logo-light.svg)，直接内嵌 SVG，离线打开时也能显示。
+顶栏的「系统架构」包含架构全景、接口契约和架构评审。「RSI 对照」和「社区进展」分别展示项目对照与社区统计。架构图集和社区页左上角复用 [InferRSI 浅色 Logo](https://github.com/InferMatrixLab/InferRSI/blob/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5/docs/assets/logo/inferrsi-logo-light.svg)，直接内嵌 SVG，离线打开时也能显示。
 
 - 更新单张图时，编辑 `sources/` 下对应图稿并保留文件名，已发布的图表锚点由文件名生成。图稿开头的 `%% source:` 标明源码路径。如果单张图基于不同的 InferRSI 提交，用 `%% revision:` 记录完整提交 SHA。
 - 在仓库根目录运行 `node scripts/refresh-design-atlas.cjs`，把新图稿写入自包含的 `index.html`。用 `node scripts/refresh-design-atlas.cjs --check` 校验图稿和页面一致。图表与对应生成页面放在同一次提交中。
@@ -19,4 +23,4 @@
 
 ## 发布
 
-`main` 的 GitHub Actions 发布五个页面。社区数据每天北京时间 08:17 自动刷新，滚动展示最近 14 天。
+`main` 的 GitHub Actions 发布七个页面。社区数据每天北京时间 08:17 自动刷新，滚动展示最近 14 天。
