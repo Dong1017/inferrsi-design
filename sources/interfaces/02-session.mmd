@@ -1,5 +1,5 @@
 %% title: 受管优化会话 · 启动 → 轮次 → 收尾
-%% source: src/inferrsi/harness/manager/_state.py#L619-L623, src/inferrsi/harness/manager/_state.py#L678-L691, src/inferrsi/harness/manager/_sequential_project.py#L37-L44, src/inferrsi/harness/manager/_session.py#L367-L436, src/inferrsi/harness/manager/_sequential_project.py#L799-L907, src/inferrsi/harness/evaluator/project.py#L229-L269, tests/harness/test_sequential_project.py#L494-L526, src/inferrsi/harness/manager/_session.py#L242-L301, src/inferrsi/harness/manager/_session.py#L521-L552, src/inferrsi/harness/manager/_sequential_project.py#L500-L523, src/inferrsi/harness/manager/_async_round.py#L444-L471
+%% source: src/inferrsi/harness/manager/_state.py#L619-L623, src/inferrsi/harness/manager/_state.py#L678-L691, src/inferrsi/harness/manager/_sequential_project.py#L37-L44, src/inferrsi/harness/manager/_session.py#L367-L436, src/inferrsi/harness/manager/_sequential_project.py#L799-L907, src/inferrsi/harness/evaluator/project.py#L229-L269, tests/harness/test_sequential_project.py#L494-L526, src/inferrsi/harness/manager/_session.py#L242-L301, src/inferrsi/harness/manager/_session.py#L521-L552, src/inferrsi/harness/manager/_sequential_project.py#L500-L523, src/inferrsi/harness/manager/_async_round.py#L444-L471, src/inferrsi/apps/workflows/campaign.py#L39-L45, src/inferrsi/apps/workflows/session_knowledge.py#L50-L68
 sequenceDiagram
     participant Agent
     participant Apps
@@ -55,8 +55,9 @@ sequenceDiagram
         Note over M,E: 恢复时校验冻结策略，刷新时重测参照<br/>服务筛查不能直接晋升
         Agent->>Apps: profile / screen-candidates
         Apps->>M: ProfileSession / ScreenServiceCandidates
-        Agent->>Apps: knowledge-select / knowledge-read
-        Apps->>M: SelectSessionKnowledge / ReadSessionKnowledge
+        Note over Apps,M: 内部选材由 Apps 发起 SelectSessionKnowledge
+        Agent->>Apps: 按外部命中的 read_args 执行 read
+        Apps->>M: ReadSessionKnowledge
     end
     rect rgb(249, 245, 233)
         Agent->>Apps: session final / recover

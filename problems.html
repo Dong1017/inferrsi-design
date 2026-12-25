@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WLUhntVIbwn7GDdlH5EoJylMTfCCePbs7QSDdGKUpQ8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-awEvBtS0HqvulGhJAvg308n+fWtWq9xraAvE92HpTL0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>InferRSI · 架构评审</title>
   <style>
     :root { color-scheme: light; --paper:#fbfcf7; --ground:#edf2ea; --ink:#172f2a; --line:#cedbd1; --green:#244c41; --muted:#50685e; font:15px/1.55 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif; }
@@ -294,7 +294,7 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
   <svg class="u-bank" aria-hidden="true" width="0" height="0"><defs><symbol id="u-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="u-api" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6M16 6l6 6-6 6m-3-15-2 18"/></symbol><symbol id="u-audit" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="3"/><rect x="9" y="2" width="6" height="4" rx="1.5" fill="white"/><path d="m8 13 3 3 5-6"/></symbol><symbol id="u-spark" viewBox="0 0 24 24"><path d="M10 3.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5C9.2 14.6 7.4 12.8 1.5 12 7.4 11.2 9.2 9.4 10 3.5Z"/><path d="M19.5 2v5M17 4.5h5M19.5 17v4M17.5 19h4"/></symbol><symbol id="u-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5a10.8 10.8 0 0 0-3.4 21.05c.55.1.74-.24.74-.52v-2.01c-3.04.68-3.68-1.28-3.68-1.28-.49-1.25-1.21-1.58-1.21-1.58-.99-.69.08-.67.08-.67 1.1.08 1.68 1.12 1.68 1.12.98 1.67 2.57 1.19 3.2.91.1-.7.38-1.19.69-1.47-2.44-.28-5-1.21-5-5.42 0-1.2.42-2.18 1.12-2.95-.1-.28-.48-1.39.12-2.9 0 0 .91-.29 3 1.12a10.61 10.61 0 0 1 5.46 0c2.08-1.41 2.99-1.12 2.99-1.12.6 1.51.23 2.62.12 2.9.7.77 1.12 1.75 1.12 2.95 0 4.22-2.56 5.14-5.01 5.41.4.34.74 1 .74 2.03v2.96c0 .29.2.62.75.52A10.8 10.8 0 0 0 12 1.5Z"/></symbol><symbol id="u-dismiss" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="u-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="u-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol><symbol id="u-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7.5 3v4m9-4v4"/></symbol><symbol id="u-line" viewBox="0 0 24 24"><path d="M3 3v17h18M6.5 14l4-5 4 3L21 5"/></symbol><symbol id="u-bar" viewBox="0 0 24 24"><path d="M3 3v17h18M7 16V9m5 7V5m5 11v-6"/></symbol><symbol id="u-down" viewBox="0 0 24 24"><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M12 3v12m-5-5 5 5 5-5"/></symbol><symbol id="u-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol><symbol id="u-merge" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="15" r="2.5"/><path d="M6 7.5v9M6 8c2 5.8 4.7 7 9.5 7"/></symbol><symbol id="u-pr" viewBox="0 0 24 24"><path d="M6 7v10M18 17V8a3 3 0 0 0-3-3h-3m3-3-3 3 3 3"/><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/></symbol><symbol id="u-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 2.7 2.7L16.5 9"/></symbol><symbol id="u-issue" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol><symbol id="u-review" viewBox="0 0 24 24"><path d="M21 5.5A2.5 2.5 0 0 0 18.5 3h-13A2.5 2.5 0 0 0 3 5.5V15a2 2 0 0 0 2 2h2v4l5-4h6.5A2.5 2.5 0 0 0 21 14.5Z"/><path d="M7.5 8h9m-9 4h5.5"/></symbol><symbol id="u-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol><symbol id="u-users" viewBox="0 0 24 24"><circle cx="9" cy="7.7" r="3.7"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-16a3.8 3.8 0 0 1 0 7.3M22 20v-1a5 5 0 0 0-4-5"/></symbol><symbol id="u-queue" viewBox="0 0 24 24"><path d="M4 5h16M4 12h12M4 19h9"/><circle cx="19.5" cy="18" r="2.5"/></symbol><symbol id="u-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol><symbol id="u-bot" viewBox="0 0 24 24"><path d="M12 3v4M9 3h3M2 12v4m20-4v4"/><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M9 12v2m6-2v2"/></symbol><symbol id="u-repeat" viewBox="0 0 24 24"><path d="M3 10V7a2 2 0 0 1 2-2h14l-3-3m3 3-3 3m5 6v3a2 2 0 0 1-2 2H5l3 3m-3-3 3-3"/></symbol></defs></svg>
 <header class="masthead u-mast">
   <div class="u-inner">
-    <a class="u-brand" href="./index.html" aria-label="InferRSI 架构全景"><!-- InferMatrixLab/InferRSI @ 175ec1e8 · docs/assets/logo/inferrsi-logo-light.svg --><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
+    <a class="u-brand" href="./index.html" aria-label="InferRSI 架构全景"><!-- InferMatrixLab/InferRSI @ 9e47d396 · docs/assets/logo/inferrsi-logo-light.svg --><svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
     <linearGradient id="whip-emblem-light" x1="5%" y1="65%" x2="95%" y2="5%">
       <stop offset="0%" stop-color="#131c3d"/><stop offset="48%" stop-color="#087b70"/><stop offset="100%" stop-color="#8b5cf6"/>
     </linearGradient>
@@ -382,7 +382,7 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
 </defs><g stroke="url(#u-ink)" stroke-width=".86"><path d="M0 97.0 C128 166.0 200 -20.0 335 62.0 S535 59.0 639 35.0 S760 118.0 880 57.0"/><path d="M0 95.2 C128 162.8 200 -14.3 335 63.2 S535 55.3 639 36.0 S760 114.1 880 58.9"/><path d="M0 93.4 C128 159.6 200 -8.5 335 64.5 S535 51.6 639 37.1 S760 110.3 880 60.8"/><path d="M0 91.5 C128 156.5 200 -2.8 335 65.7 S535 48.0 639 38.1 S760 106.4 880 62.7"/><path d="M0 89.7 C128 153.3 200 2.9 335 66.9 S535 44.3 639 39.2 S760 102.5 880 64.6"/><path d="M0 87.9 C128 150.1 200 8.6 335 68.1 S535 40.6 639 40.2 S760 98.7 880 66.5"/><path d="M0 86.1 C128 146.9 200 14.4 335 69.4 S535 36.9 639 41.3 S760 94.8 880 68.5"/><path d="M0 84.3 C128 143.7 200 20.1 335 70.6 S535 33.2 639 42.3 S760 91.0 880 70.4"/><path d="M0 82.5 C128 140.5 200 25.8 335 71.8 S535 29.5 639 43.4 S760 87.1 880 72.3"/><path d="M0 80.6 C128 137.4 200 31.5 335 73.0 S535 25.9 639 44.4 S760 83.2 880 74.2"/><path d="M0 78.8 C128 134.2 200 37.3 335 74.3 S535 22.2 639 45.5 S760 79.4 880 76.1"/><path d="M0 77.0 C128 131.0 200 43.0 335 75.5 S535 18.5 639 46.5 S760 75.5 880 78.0"/><path d="M0 75.2 C128 127.8 200 48.7 335 76.7 S535 14.8 639 47.5 S760 71.6 880 79.9"/><path d="M0 73.4 C128 124.6 200 54.5 335 78.0 S535 11.1 639 48.6 S760 67.8 880 81.8"/><path d="M0 71.5 C128 121.5 200 60.2 335 79.2 S535 7.5 639 49.6 S760 63.9 880 83.7"/><path d="M0 69.7 C128 118.3 200 65.9 335 80.4 S535 3.8 639 50.7 S760 60.0 880 85.6"/><path d="M0 67.9 C128 115.1 200 71.6 335 81.6 S535 0.1 639 51.7 S760 56.2 880 87.5"/><path d="M0 66.1 C128 111.9 200 77.4 335 82.9 S535 -3.6 639 52.8 S760 52.3 880 89.5"/><path d="M0 64.3 C128 108.7 200 83.1 335 84.1 S535 -7.3 639 53.8 S760 48.5 880 91.4"/><path d="M0 62.5 C128 105.5 200 88.8 335 85.3 S535 -11.0 639 54.9 S760 44.6 880 93.3"/><path d="M0 60.6 C128 102.4 200 94.5 335 86.5 S535 -14.6 639 55.9 S760 40.7 880 95.2"/><path d="M0 58.8 C128 99.2 200 100.3 335 87.8 S535 -18.3 639 57.0 S760 36.9 880 97.1"/><path d="M0 57.0 C128 96.0 200 106.0 335 89.0 S535 -22.0 639 58.0 S760 33.0 880 99.0"/></g></svg>
     <div class="intro">
       <div><h1>架构评审</h1><p class="u-sub">按实现版本区分源码复核、历史 CPU 反例与待验证的设计假设。</p></div>
-      <p class="baseline">源码复核 · <a href="https://github.com/InferMatrixLab/InferRSI/commit/175ec1e86653202a8ce57b8c745697ba2341a2cc"><code>175ec1e8</code></a> · <time datetime="2026-12-25">2026-12-25</time></p>
+      <p class="baseline">源码复核 · <a href="https://github.com/InferMatrixLab/InferRSI/commit/9e47d396bdf45557ec5d005473236b8696b3cb38"><code>9e47d396</code></a> · <time datetime="2026-12-25">2026-12-25</time></p>
     </div>
 <article class="ir-review" id="progress" aria-label="进展与验证范围">
 <div class="ir-lead"><span class="ir-k">12.25　/　进展与验证范围</span><strong>哪些能力可以用，哪些结论还需要实验</strong>
@@ -391,73 +391,73 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
 <p><b>离线验证</b>　<a href="https://github.com/InferMatrixLab/InferRSI/issues/1821">集成安装 #1821</a> 和 <a href="https://github.com/InferMatrixLab/InferRSI/issues/1833">候选与诊断 #1833</a> 已关闭。CPU 评测核验候选与收据，MindIE 预测只进入诊断。设备收益仍需同条件实测。</p>
 <p><b>讨论中</b>　<a href="https://github.com/InferMatrixLab/InferRSI/issues/1840">Apps 与插件协作 #1840</a> 和 <a href="https://github.com/InferMatrixLab/InferRSI/issues/1848">完整系统公平对照 #1848</a> 仍开放。下方的历史问题按各自证据复核。</p></div>
 <div class="ir-actions"><a class="ir-primary" href="./interfaces.html#test-plan">对照实验设计</a><a href="./index.html#interfaces-08-install">接入时序</a></div>
-<div class="ir-more"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/manager/_requests.py#L221-L227">16 种会话请求</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/manager/_state.py#L987-L992">检索参照保存条件</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/indexer/refs.py#L35-L59">服务轮次凭据</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/guides/harness-improvement.md">离线回放与验证</a></div></article>
+<div class="ir-more"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/manager/_requests.py#L221-L227">16 种会话请求</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/manager/_state.py#L987-L992">检索参照保存条件</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/indexer/refs.py#L35-L59">服务轮次凭据</a><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/guides/harness-improvement.md">离线回放与验证</a></div></article>
 <nav class="jump-links u-review-links" aria-label="评审专题">
       <a href="#optimization">知识与优化 <span>P9–P14</span></a>
       <a href="#foundations">基础架构 <span>P1–P8</span></a>
       <a href="#contract-drift">契约差异</a>
     </nav>
-    <p class="ir-help">P9–P12 的 CPU 结果来自 2026-12-12 的 <a href="https://github.com/InferMatrixLab/InferRSI/commit/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5">47c8b60d</a>。本次按 175ec1e8 复核源码，历史实验仍以原环境为准。P13、P14 的跨任务收益尚待实测。</p>
+    <p class="ir-help">P9–P12 的 CPU 结果来自 2026-12-12 的 <a href="https://github.com/InferMatrixLab/InferRSI/commit/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5">47c8b60d</a>。本次按 9e47d396 复核源码，历史实验仍以原环境为准。P13、P14 的跨任务收益尚待实测。</p>
     <section id="optimization" aria-label="知识与优化专题" class="issue-grid">
       <article class="issue" id="p9">
         <header><h3>P9 · Find 命中后仍无法 Read</h3><span class="status">历史 CPU · 静态风险待复测</span></header>
         <p>无阶段的普通顺序项目仍可能漏存参照编号。12 月 12 日 CPU 实验中，初始编号为 0，立即按返回参数 Read 被拒。AB/BA 对照能读回，测试进程补齐编号后也能读回。</p>
         <p>当前代码按阶段和服务模式写参照编号。应在普通顺序项目重新跑一次完整读回，再覆盖委派和外部渠道。主任务的 read --task 不经过这条路径。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/manager/_state.py#L980-L994">收据登记</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/manager/_state.py#L980-L994">收据登记</a></p>
       </article>
       <article class="issue" id="p10">
         <header><h3>P10 · 比较父本已记录，编辑起点未取证</h3><span class="status">历史 CPU · 已复现</span></header>
         <p>B 胜出、C 落选。实测 D 仍可包含 C 的改动、以 B 为比较父本并通过终评。仅凭比较记录无法解释改动从哪来。</p>
         <p>分别核验编辑起点、比较父本和候选指纹。默认提供胜者副本，允许显式保留分支。验证两份差分能重建同一个 D。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/manager/_sequential_project.py#L824-L907">候选冻结</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/manager/_sequential_project.py#L824-L907">候选冻结</a></p>
       </article>
       <article class="issue" id="p11">
         <header><h3>P11 · 参照没过期，测量已漂移</h3><span class="status">历史 CPU · 负对照</span></header>
         <p>仅限制参照年龄时，人工漂移让相同输入的终评显示 1.20×。当时两项短检查回归均通过，分别验证拦截漂移和放行有效改进。</p>
         <p>先比较完整运行条件。用 A/A 负对照和已知改进校准保护策略，记录误放与误杀。服务快筛仍需冷态复核。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/tests/harness/test_sequential_project.py#L766-L819">终评回归</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/tests/harness/test_sequential_project.py#L766-L819">终评回归</a></p>
       </article>
       <article class="issue" id="p12">
         <header><h3>P12 · 顺序项目跨批引用仍需复核</h3><span class="status">历史 CPU · 有前提</span></header>
         <p>旧版仅在测试进程补齐 P9。普通顺序项目从第 0 批刷新到第 1 批并重新诊断后，旧 Find 无法重开。即使不再检索或读取，新候选仍能引用第 0 批的交付并入选。</p>
         <p>服务模式校验交付批次。新版还会核验 Record 的交付凭据，需分别重测普通项目的跨批引用和经验在新条件下的适用性。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/indexer/refs.py#L8-L92">引用核验</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/indexer/refs.py#L8-L92">引用核验</a></p>
       </article>
       <article class="issue" id="p13">
         <header><h3>P13 · 经验有了适用条件，跨任务收益仍待验证</h3><span class="status">已有机制 · 待对照</span></header>
         <p>Record 已可按目标事实判断适用性，并有变更审核和下架检查。硬件、形状或精度改变后，仍要验证复用是否缩短达标时间。</p>
         <p>开发集维护带条件的反例，冻结材料与排序后在未见任务族复测。若无收益，保留版本并回退策略。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/guides/indexer-evolution.md#L31-L43">开发与留出</a> · <a href="./interfaces.html#record-lifecycle">变更与下架</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/guides/indexer-evolution.md#L31-L43">开发与留出</a> · <a href="./interfaces.html#record-lifecycle">变更与下架</a></p>
       </article>
       <article class="issue" id="p14">
         <header><h3>P14 · 流程合规与优化效果分开验收</h3><span class="status">交互假设待验证</span></header>
         <p>检索次数、引用条数和候选入选数都可能上升，同时耗尽设备预算，导致完成独立终评的任务更少。</p>
         <p>现有工具支持同一 Agent 启用前后的配对实验。要进一步归因，仍需交叉比较知识处置和编辑起点。按全部已启动会话计算独立达标率，另报每设备小时达标数。</p>
-        <p class="sources"><a href="./interfaces.html#test-plan">等预算实验</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/apps/workflows/benchmark_compare.py#L1507-L1531">基准收集检查</a></p>
+        <p class="sources"><a href="./interfaces.html#test-plan">等预算实验</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/apps/workflows/benchmark_compare.py#L1543-L1567">基准收集检查</a></p>
       </article>
     </section>
     <div class="intro previous" id="foundations">
       <h2>基础架构 P1–P8</h2>
-      <p class="baseline">静态复核 <a href="https://github.com/InferMatrixLab/InferRSI/commit/175ec1e86653202a8ce57b8c745697ba2341a2cc"><code>175ec1e8</code></a> · <time datetime="2026-12-25">2026-12-25</time></p>
+      <p class="baseline">静态复核 <a href="https://github.com/InferMatrixLab/InferRSI/commit/9e47d396bdf45557ec5d005473236b8696b3cb38"><code>9e47d396</code></a> · <time datetime="2026-12-25">2026-12-25</time></p>
     </div>
     <section aria-label="架构评审台账" class="issue-grid">
       <article class="issue" id="p1">
         <header><h3>P1 · Box 的模块归属</h3><span class="status">文档差异待核对</span></header>
         <p>Box 已在运行链路中使用。上游模块布局与导入门禁缺少对应的 Box 规则。</p>
         <p>补全靶侧运行时的模块边界，明确 Harness → Box 的允许范围。</p>
-        <p class="sources"><a href="./index.html#modules-05-box">本站 Box 图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/guides/module-layout.md">上游模块布局</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/tests/repository/test_module_boundaries.py">导入门禁</a></p>
+        <p class="sources"><a href="./index.html#modules-05-box">本站 Box 图</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/guides/module-layout.md">上游模块布局</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/tests/repository/test_module_boundaries.py">导入门禁</a></p>
       </article>
       <article class="issue" id="p2">
         <header><h3>P2 · 文档契约与当前实现</h3><span class="status">文档差异待核对</span></header>
         <p>D012 的 RunStore 描述仍停在早期方案。当前实现包含 SQLite v1 固定记录。</p>
         <p>同步决策状态、归档方式及端口签名，并用契约检查覆盖这类变化。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/contracts/current-design.md">决策记录</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/records/_run_store.py">实际 RunStore</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/contracts/current-design.md">决策记录</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/records/_run_store.py">实际 RunStore</a></p>
       </article>
       <article class="issue" id="p3">
         <header><h3>P3 · 共享错误层漏项</h3><span class="status">文档差异待核对</span></header>
         <p>D001 的共享叶清单遗漏 <code>contracts._harness_errors</code>，导入门禁已经包含该文件。</p>
         <p>补齐清单，或评审迁移后再同步导入门禁。</p>
-        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/contracts/current-design.md">D001</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/contracts/_harness_errors.py">共享错误类型</a></p>
+        <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/contracts/current-design.md">D001</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/contracts/_harness_errors.py">共享错误类型</a></p>
       </article>
       <article class="issue" id="p4">
         <header><h3>P4 · 会话接口的模式差异</h3><span class="status">待评审</span></header>
@@ -475,7 +475,7 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
         <header><h3>P6 · 平台与进程边界</h3><span class="status">已补图 · 待验证</span></header>
         <p>本站补齐探测、资格、进程域与隔离说明。</p>
         <p>继续验证 Windows 上的常驻 Box Supervisor。</p>
-        <p class="sources"><a href="./index.html#views-02-platform">设备视图</a> · <a href="./index.html#process-domains">进程域</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/executor/serving/box_resident.py">Supervisor 实现</a></p>
+        <p class="sources"><a href="./index.html#views-02-platform">设备视图</a> · <a href="./index.html#process-domains">进程域</a> · <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/executor/serving/box_resident.py">Supervisor 实现</a></p>
       </article>
       <article class="issue" id="p7">
         <header><h3>P7 · 图源、版本与更新</h3><span class="status">已核对</span></header>
@@ -496,14 +496,14 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
           <table class="wide">
             <thead><tr><th scope="col">上游文档条目</th><th scope="col">当前实现</th></tr></thead>
             <tbody>
-              <tr><th scope="row">claim_keys / validate_request_key</th><td>Apps 从 <code>claim_definitions</code> 提取合法键，<a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/apps/workflows/evaluation.py#L351-L358">校验调用方指定的主 claim</a>，并<a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/apps/workflows/evaluation.py#L394-L399">核对评测返回的键序列</a>。</td></tr>
-              <tr><th scope="row">to_summary</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/apps/storage/result.py"><code>apps/storage/result.py</code></a> 负责装配和校验 <code>AppsResultV1</code>。旧文档的摘要方法不能替代结果封装契约。</td></tr>
-              <tr><th scope="row">Harness execute 签名</th><td>当前入口为 <a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/src/inferrsi/harness/executor/_execution.py#L1134-L1142"><code>execute_attempt</code></a>，接收 <code>store</code>、<code>target</code>、<code>spec</code> 和仅限关键字的 <code>cancellation</code>、<code>artifact_reader</code>、<code>evidence_capture</code>。</td></tr>
+              <tr><th scope="row">claim_keys / validate_request_key</th><td>Apps 从 <code>claim_definitions</code> 提取合法键，<a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/apps/workflows/evaluation.py#L351-L358">校验调用方指定的主 claim</a>，并<a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/apps/workflows/evaluation.py#L394-L399">核对评测返回的键序列</a>。</td></tr>
+              <tr><th scope="row">to_summary</th><td><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/apps/storage/result.py"><code>apps/storage/result.py</code></a> 负责装配和校验 <code>AppsResultV1</code>。旧文档的摘要方法不能替代结果封装契约。</td></tr>
+              <tr><th scope="row">Harness execute 签名</th><td>当前入口为 <a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/src/inferrsi/harness/executor/_execution.py#L1134-L1142"><code>execute_attempt</code></a>，接收 <code>store</code>、<code>target</code>、<code>spec</code> 和仅限关键字的 <code>cancellation</code>、<code>artifact_reader</code>、<code>evidence_capture</code>。</td></tr>
               <tr><th scope="row">D008 的目标文件名</th><td>D008 描述目标布局。当前执行入口位于 <code>harness/executor/_execution.py</code>，评测入口在 <code>benchmark/preparation.py</code> 与 <code>benchmark/assessment.py</code>。</td></tr>
             </tbody>
           </table>
         </div>
-      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/contracts/current-design.md">契约记录</a> · <a href="./interfaces.html#ports">实际端口</a></p>
+      <p class="sources"><a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/contracts/current-design.md">契约记录</a> · <a href="./interfaces.html#ports">实际端口</a></p>
     </section>
     <p class="top-link"><a href="#top">回到顶部 ↑</a></p>
   </main>
@@ -548,6 +548,11 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
     {test:/co-?rsi|候选评测|候选答案/,title:'CO-RSI 候选评测',text:'基础包先核对输入与环境，评测端再按冻结协议给出判定。命令成功退出时，候选仍可能答错。',href:'./index.html#interfaces-09-corsi',label:'查看候选核验时序'},
     {test:/mindie|诊断导入|仿真结果/,title:'MindIE-Agent 诊断导入',text:'离线导入仿真结果，检查瓶颈与测量建议。收益需要在相同负载和设备条件下独立复测。',href:'./index.html#interfaces-10-mindie',label:'查看导入时序'},
     {test:/安装|离线包|wheel|依赖|接入环境/,title:'从基础包开始安装',text:'按任务选择基础包、CO-RSI、MindIE 或两者。先核对安装包和版本，再做离线冒烟。',href:'./index.html#interfaces-08-install',label:'查看安装时序'},
+    {test:/新旧|交付进展|进展与验证|进展与待验证|^进展$|最新架构|最新评审|当前版本|版本差异|仍需验证|已交付/,title:'交付进展与验证范围',text:'查阅实现基线、已完成的 CPU 验证和仍待设备实测的项目。',href:'./problems.html#progress',label:'查看验证范围'},
+    {test:/退出码|appsresult/,title:'AppsResultV1 与退出码',text:'按命令退出码核对执行结果和对应条件。',href:'./interfaces.html#results',label:'查看退出码'},
+    {test:/错误码|公开错误|接口错误|^错误$/,title:'公开错误',text:'查看各接口的失败条件和返回结果。',href:'./interfaces.html#errors',label:'查看公开错误'},
+    {test:/^接入$|宿主接入|离线集成/,title:'宿主、安装与离线集成',text:'核对宿主职责、安装方式和离线运行的前提。',href:'./interfaces.html#integrations',label:'查看集成条件'},
+    {test:/minimaxh3|t2va|任务清单|任务包/,title:'内置评测任务与判定规则',text:'查看 9 个内置任务包和 MiniMax-H3 音视频生成的评测规则。',href:'./interfaces.html#test-plan',label:'查看评测任务'},
     {test:/目录|directory|cite|引用|知识命令/,title:'知识检索与引用',text:'默认用 knowledge find 和 read。宿主启用 INFERRSI_AGENT_GUIDANCE=1 后可使用 directory 和 --cite。',href:'./index.html#interfaces-03-knowledge',label:'查看检索时序'},
     {test:/公平对照|等预算|配对评测|配对对照|启用前后|benchmark/,title:'同一 Agent 怎样做等预算对照',text:'固定工作负载、评分规则和提交预算，隔离两组工作区，独立复测入选方案。',href:'./interfaces.html#test-plan',label:'查看对照方法'},
     {test:/热更|热替|注解|类方法|classguard|patchspec|hotupdate|hotpatch/,title:'Box 能更新哪些目标',text:'同步方法只接受实际加载的分支，修改已有字段的类型注解需要结构发现。元数据回读和执行见证的用途不同。',href:'./interfaces.html#box-update',label:'查看更新边界'},
@@ -563,8 +568,7 @@ main .chart:target,main .issue:target,main .panel:target{border-color:#2aa897;bo
     {test:/架构调研|rsi对照|横向|调研|外部仓库|上游机制|对照|^rsi$/,title:'RSI 对照',text:'从经验检索、候选生成、运行验收到跨任务复用，分开比较实现机制与验证条件。',href:'./rsi.html',label:'按问题对照'},
     {test:/状态机|放行|重试|阶段|manager|轮次|顺序|会话/,title:'会话如何推进',text:'按当前模式、阶段和状态核对可用动作。异步提交后，使用尝试编号检查进度和结算。',href:'./interfaces.html#session',label:'查看会话契约'},
     {test:/harness|执行链|执行路径|分析器|执行器/,title:'Harness 如何执行与取证',text:'从会话管理到执行、分析、裁决和记录，按组件核对每一步的交接物。',href:'./index.html#components',label:'查看 Harness 组件'},
-    {test:/新旧|进展与验证|最新架构|最新评审|当前版本|版本差异|仍需验证|已交付/,title:'交付进展与验证范围',text:'查阅实现基线、已完成的 CPU 验证和仍待设备实测的项目。',href:'./problems.html#progress',label:'查看验证范围'},
-    {test:/接口|返回|cli|退出码|端口|api|box/,title:'接口契约',text:'接口页按公开端口、交接物、返回值与错误分类组织，提供对应的时序图。',href:'./interfaces.html',label:'查看接口契约'},
+    {test:/接口|返回|cli|端口|api|box/,title:'接口契约',text:'接口页按公开端口、交接物、返回值与错误分类组织，提供对应的时序图。',href:'./interfaces.html',label:'查看接口契约'},
     {test:/架构评审|风险|缺口|问题|缺陷|复现|错误/,title:'架构评审',text:'架构评审按版本记录设计风险、证据和修复建议。P9 记录旧版知识读回反例，P10 区分比较父本与编辑起点。',href:'./problems.html',label:'查看架构评审'},
     {test:/全景|架构|系统|模块|benchmark|apps/,title:'系统边界',text:'Apps 负责装配，Benchmark 固定评测规则，Harness 执行取证，离线评测按协议裁决。',href:'./index.html#overall',label:'打开架构全景'}
   ];

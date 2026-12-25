@@ -1,5 +1,5 @@
 %% title: 会话知识 · 检索、委派与文件引用
-%% source: src/inferrsi/harness/manager/_state.py#L790-L805, src/inferrsi/harness/manager/_state.py#L957-L994, src/inferrsi/harness/indexer/refs.py#L8-L92, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L266-L270, src/inferrsi/harness/manager/_session_assist.py#L224-L292, src/inferrsi/harness/records/decision_capture.py#L58-L144, src/inferrsi/knowledge/atomic/records.py#L330-L371, docs/guides/operations.md#L220-L232, src/inferrsi/apps/cli/plugin.py#L15-L17, src/inferrsi/harness/indexer/directory.py
+%% source: src/inferrsi/harness/manager/_state.py#L790-L805, src/inferrsi/harness/manager/_state.py#L957-L994, src/inferrsi/harness/indexer/refs.py#L8-L92, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L266-L270, src/inferrsi/harness/manager/_session_assist.py#L224-L292, src/inferrsi/harness/records/decision_capture.py#L58-L144, src/inferrsi/knowledge/atomic/records.py#L330-L371, docs/guides/operations.md#L220-L232, src/inferrsi/apps/cli/plugin.py#L15-L17, src/inferrsi/harness/indexer/directory.py, src/inferrsi/harness/manager/_delegated_find.py#L32-L50, tests/apps/test_delegated_find.py#L29-L43, docs/guides/operations.md#L538-L550
 sequenceDiagram
     participant U as Agent / CLI
     participant A as Apps
@@ -48,11 +48,15 @@ sequenceDiagram
         K-->>U: 条目或资源
     end
 
-    opt 委派 Find
-        U->>A: find --delegate-indexer
-        A->>I: session indexer-ticket · 领取与核验
-        I-->>U: ticket · 由宿主创建原生子会话
-        X-->>I: 提交结果 · 校验归属与排序凭据
+    opt 普通会话委派检索 · 使用已安装的封存库，不指定其他版本
+        U->>A: find QUERY --session DIR<br/>--no-external --delegate-indexer
+        A->>I: 申请检索票据
+        I-->>U: 返回 ticket
+        U->>X: 宿主创建原生子会话
+        X->>A: session indexer-ticket prepare<br/>--session DIR --ticket ID
+        A->>I: 按票据执行检索
+        X->>A: session indexer-ticket commit<br/>--session DIR --ticket ID
+        A->>I: 校验归属与排序凭据
         I-->>U: 由票据定位的固定 Find 结果
     end
 
@@ -70,8 +74,10 @@ sequenceDiagram
         A->>I: 核实文件并登记交付
         I-->>U: reference.path 供 round --knowledge-ref 引用
     end
-    opt 独立归档选中的材料
-        U->>A: knowledge read --id REF --archive DIR --capture-id ID
+    opt 手动归档 · 本地库示例，证据目录 DIR 已初始化
+        U->>A: read REF --skill-root LIB --material
+        A-->>U: 返回版本 REV
+        U->>A: knowledge read --skill-root LIB<br/>--id REF --revision REF=REV<br/>--archive DIR --capture-id ID
         A->>K: KnowledgeReader.collect
         K-->>A: 保留所选内容与来源
     end

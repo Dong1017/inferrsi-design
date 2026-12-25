@@ -1,7 +1,7 @@
 %% title: Benchmark · 等预算配对评测
-%% source: src/inferrsi/benchmark/preparation.py, src/inferrsi/benchmark/assessment.py, src/inferrsi/benchmark/README.md, docs/benchmarks/benchmark-comparison.md#L29-L38, docs/benchmarks/optimization-benchmarks.md
+%% source: src/inferrsi/benchmark/preparation.py, src/inferrsi/benchmark/assessment.py, src/inferrsi/benchmark/README.md, docs/benchmarks/benchmark-comparison.md#L29-L38, docs/benchmarks/optimization-benchmarks.md, src/inferrsi/benchmark/tasks/index.json
 flowchart TB
-    registry("任务包<br/>协议 · 输入 · 评分器"):::neutral --> prepare("准备评测<br/>冻结资源与判定规则"):::decision
+    registry("9 个内置任务包<br/>协议 · 输入 · 评分器"):::neutral --> prepare("准备评测<br/>冻结资源与判定规则"):::decision
     prepare -->|Apps 装配| run("Harness<br/>同预算试验与候选选择"):::execution
     run --> fresh("独立终评<br/>重新执行选中的代码"):::control
     fresh --> assess("按冻结规则核对证据<br/>质量 · 性能 · 预算"):::decision

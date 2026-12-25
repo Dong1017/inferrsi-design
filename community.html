@@ -582,7 +582,7 @@ footer .u-icon{width:14px;height:14px}
   </section>
   <footer>
     <p>Issue 完成按 GitHub completed 计。新建和合入按各自发生日期统计，不能直接相除得到同一批 PR 的合入率。</p>
-    <p>常驻 Bot 按<a href="https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/agent-collaboration.md#L132-L135">协作指南中的 7 个账号</a>归组，统计包含这些账号的人工和自动操作。时长取当期合入 PR 的中位数，日期按北京时间计算。</p>
+    <p>常驻 Bot 按<a href="https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/agent-collaboration.md#L132-L135">协作指南中的 7 个账号</a>归组，统计包含这些账号的人工和自动操作。时长取当期合入 PR 的中位数，日期按北京时间计算。</p>
     <p><a href="https://github.com/InferMatrixLab/InferRSI">InferMatrixLab / InferRSI <svg class="u-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#u-up"/></svg></a> · 快照刷新于 <time id="refreshed"></time></p>
   </footer>
 </main>
@@ -956,6 +956,11 @@ footer .u-icon{width:14px;height:14px}
     {test:/co-?rsi|候选评测|候选答案/,title:'CO-RSI 候选评测',text:'基础包先核对输入与环境，评测端再按冻结协议给出判定。命令成功退出时，候选仍可能答错。',href:'./index.html#interfaces-09-corsi',label:'查看候选核验时序'},
     {test:/mindie|诊断导入|仿真结果/,title:'MindIE-Agent 诊断导入',text:'离线导入仿真结果，检查瓶颈与测量建议。收益需要在相同负载和设备条件下独立复测。',href:'./index.html#interfaces-10-mindie',label:'查看导入时序'},
     {test:/安装|离线包|wheel|依赖|接入环境/,title:'从基础包开始安装',text:'按任务选择基础包、CO-RSI、MindIE 或两者。先核对安装包和版本，再做离线冒烟。',href:'./index.html#interfaces-08-install',label:'查看安装时序'},
+    {test:/新旧|交付进展|进展与验证|进展与待验证|^进展$|最新架构|最新评审|当前版本|版本差异|仍需验证|已交付/,title:'交付进展与验证范围',text:'查阅实现基线、已完成的 CPU 验证和仍待设备实测的项目。',href:'./problems.html#progress',label:'查看验证范围'},
+    {test:/退出码|appsresult/,title:'AppsResultV1 与退出码',text:'按命令退出码核对执行结果和对应条件。',href:'./interfaces.html#results',label:'查看退出码'},
+    {test:/错误码|公开错误|接口错误|^错误$/,title:'公开错误',text:'查看各接口的失败条件和返回结果。',href:'./interfaces.html#errors',label:'查看公开错误'},
+    {test:/^接入$|宿主接入|离线集成/,title:'宿主、安装与离线集成',text:'核对宿主职责、安装方式和离线运行的前提。',href:'./interfaces.html#integrations',label:'查看集成条件'},
+    {test:/minimaxh3|t2va|任务清单|任务包/,title:'内置评测任务与判定规则',text:'查看 9 个内置任务包和 MiniMax-H3 音视频生成的评测规则。',href:'./interfaces.html#test-plan',label:'查看评测任务'},
     {test:/目录|directory|cite|引用|知识命令/,title:'知识检索与引用',text:'默认用 knowledge find 和 read。宿主启用 INFERRSI_AGENT_GUIDANCE=1 后可使用 directory 和 --cite。',href:'./index.html#interfaces-03-knowledge',label:'查看检索时序'},
     {test:/公平对照|等预算|配对评测|配对对照|启用前后|benchmark/,title:'同一 Agent 怎样做等预算对照',text:'固定工作负载、评分规则和提交预算，隔离两组工作区，独立复测入选方案。',href:'./interfaces.html#test-plan',label:'查看对照方法'},
     {test:/热更|热替|注解|类方法|classguard|patchspec|hotupdate|hotpatch/,title:'Box 能更新哪些目标',text:'同步方法只接受实际加载的分支，修改已有字段的类型注解需要结构发现。元数据回读和执行见证的用途不同。',href:'./interfaces.html#box-update',label:'查看更新边界'},
@@ -971,8 +976,7 @@ footer .u-icon{width:14px;height:14px}
     {test:/架构调研|rsi对照|横向|调研|外部仓库|上游机制|对照|^rsi$/,title:'RSI 对照',text:'从经验检索、候选生成、运行验收到跨任务复用，分开比较实现机制与验证条件。',href:'./rsi.html',label:'按问题对照'},
     {test:/状态机|放行|重试|阶段|manager|轮次|顺序|会话/,title:'会话如何推进',text:'按当前模式、阶段和状态核对可用动作。异步提交后，使用尝试编号检查进度和结算。',href:'./interfaces.html#session',label:'查看会话契约'},
     {test:/harness|执行链|执行路径|分析器|执行器/,title:'Harness 如何执行与取证',text:'从会话管理到执行、分析、裁决和记录，按组件核对每一步的交接物。',href:'./index.html#components',label:'查看 Harness 组件'},
-    {test:/新旧|进展与验证|最新架构|最新评审|当前版本|版本差异|仍需验证|已交付/,title:'交付进展与验证范围',text:'查阅实现基线、已完成的 CPU 验证和仍待设备实测的项目。',href:'./problems.html#progress',label:'查看验证范围'},
-    {test:/接口|返回|cli|退出码|端口|api|box/,title:'接口契约',text:'接口页按公开端口、交接物、返回值与错误分类组织，提供对应的时序图。',href:'./interfaces.html',label:'查看接口契约'},
+    {test:/接口|返回|cli|端口|api|box/,title:'接口契约',text:'接口页按公开端口、交接物、返回值与错误分类组织，提供对应的时序图。',href:'./interfaces.html',label:'查看接口契约'},
     {test:/架构评审|风险|缺口|问题|缺陷|复现|错误/,title:'架构评审',text:'架构评审按版本记录设计风险、证据和修复建议。P9 记录旧版知识读回反例，P10 区分比较父本与编辑起点。',href:'./problems.html',label:'查看架构评审'},
     {test:/全景|架构|系统|模块|benchmark|apps/,title:'系统边界',text:'Apps 负责装配，Benchmark 固定评测规则，Harness 执行取证，离线评测按协议裁决。',href:'./index.html#overall',label:'打开架构全景'}
   ];

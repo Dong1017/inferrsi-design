@@ -17,7 +17,7 @@ sequenceDiagram
     opt 报告交付
         P->>A: 从会话记录导出 · 可关联 agent_job
     end
-    opt 只委派一次检索
+    opt 普通会话仅委派封存库的本地检索
         P->>A: 申请 indexer ticket
         P->>N: 用票据创建原生子会话
         N->>C: 在授权范围内执行 Find

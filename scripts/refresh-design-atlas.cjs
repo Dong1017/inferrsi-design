@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const pagePath = path.join(root, 'index.html');
-const baseline = '175ec1e86653202a8ce57b8c745697ba2341a2cc';
+const baseline = '9e47d396bdf45557ec5d005473236b8696b3cb38';
 const sections = ['overall', 'interfaces', 'modules', 'components', 'views'];
 const mermaidExtensions = new Set(['.mmd', '.mermaid']);
 const imageTypes = new Map([

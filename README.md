@@ -6,9 +6,9 @@
 
 ## 版本与证据
 
-- 2026-12-25 的架构图和接口说明按 [InferRSI 175ec1e8](https://github.com/InferMatrixLab/InferRSI/commit/175ec1e86653202a8ce57b8c745697ba2341a2cc) 核对。架构全景共 27 张图，接口契约与架构评审使用相同的实现基线。
+- 2026-12-25 的架构图和接口说明按 [InferRSI 9e47d396](https://github.com/InferMatrixLab/InferRSI/commit/9e47d396bdf45557ec5d005473236b8696b3cb38) 核对。架构全景共 27 张图，接口契约与架构评审使用相同的实现基线。
 - P9–P12 的 CPU 反例来自 [47c8b60d](https://github.com/InferMatrixLab/InferRSI/commit/47c8b60dabfa6557fb170a2a4ce0e9d6c632a7e5)。复核源码与复现实验分开记录，设备效果仍需在对应负载上验证。
-- 社区统计滚动展示最近 14 个完整自然日，按[协作指南](https://github.com/InferMatrixLab/InferRSI/blob/175ec1e86653202a8ce57b8c745697ba2341a2cc/docs/agent-collaboration.md#L132-L135)中的 7 个账号归组。结果包含这些账号的人工和自动操作。
+- 社区统计滚动展示最近 14 个完整自然日，按[协作指南](https://github.com/InferMatrixLab/InferRSI/blob/9e47d396bdf45557ec5d005473236b8696b3cb38/docs/agent-collaboration.md#L132-L135)中的 7 个账号归组。结果包含这些账号的人工和自动操作。
 
 ## 维护图集
 
