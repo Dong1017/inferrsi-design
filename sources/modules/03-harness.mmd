@@ -1,5 +1,5 @@
-%% title: Harness
-%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/executor/serving/box_search.py, src/inferrsi/harness/manager/_session.py
+%% title: Harness · 从会话到证据
+%% source: src/inferrsi/harness/README.md, src/inferrsi/harness/executor/serving/box_search.py, src/inferrsi/harness/manager/_session.py, docs/architecture.md#L13-L30, docs/dashboard.md#L76-L92, docs/guides/harness-improvement.md
 flowchart TB
     apps("Apps / 会话请求"):::neutral --> manager("Manager<br/>轮次 · 预算 · 恢复"):::control
     manager --> indexer("Indexer<br/>知识交付"):::knowledge
@@ -7,5 +7,8 @@ flowchart TB
     manager --> analyzer("Analyzer<br/>诊断校验"):::analysis
     executor --> serving("Serving / Box Search<br/>服务阶段与候选筛查"):::execution
     serving --> box("Box · 独立靶侧运行时"):::neutral
-    executor --> records("RunStore<br/>固定证据"):::neutral
-    executor <-->|证据 · 阶段决策| evaluator("Evaluator<br/>评测与裁决"):::decision
+    executor --> records("RunStore<br/>固定记录与产物"):::neutral
+    executor <-->|证据 · 阶段决策| evaluator("Evaluator<br/>逐步检查 · 独立终评"):::decision
+    records --> trace("保留 Trace<br/>候选 · 运行条件 · 测量"):::analysis
+    trace --> board("Dashboard<br/>按案例复核优化路径"):::neutral
+    trace -.-> replay("离线回放<br/>在独立样本验证诊断"):::analysis

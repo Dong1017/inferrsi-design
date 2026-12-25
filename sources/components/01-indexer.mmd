@@ -1,5 +1,5 @@
 %% title: Indexer
-%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/indexer/refs.py, src/inferrsi/harness/indexer/ranking.py, src/inferrsi/harness/manager/_state.py#L671-L686, src/inferrsi/harness/manager/_state.py#L847-L861, src/inferrsi/harness/records/decision_capture.py#L108-L144
+%% source: src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/indexer/refs.py, src/inferrsi/harness/indexer/ranking.py, src/inferrsi/harness/manager/_state.py#L790-L805, src/inferrsi/harness/manager/_state.py#L980-L994, src/inferrsi/harness/records/decision_capture.py#L108-L144, src/inferrsi/apps/cli/plugin.py#L15-L17, src/inferrsi/harness/indexer/directory.py
 flowchart TB
     manager("Manager<br/>会话、诊断与参照"):::control --> find("find.py<br/>准备查找"):::knowledge
     find --> ranking("ranking.py<br/>解析冻结排序"):::analysis
@@ -13,3 +13,5 @@ flowchart TB
     read <-->|"固定引用或外部读取参数"| channel
     read --> delivery("Manager<br/>登记交付与适用性凭据"):::control
     delivery -->|"轮次声明引用时"| refs("refs.py<br/>核验交付与材料归属"):::neutral
+    manager -.->|宿主开启目录| directory("directory.py<br/>列出获准文件"):::control
+    directory -->|显式引用| delivery

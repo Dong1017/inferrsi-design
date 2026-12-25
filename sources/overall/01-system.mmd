@@ -1,5 +1,5 @@
 %% title: 系统全景
-%% source: src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_state.py, src/inferrsi/apps/api.py, src/inferrsi/harness/README.md, src/inferrsi/box/README.md, docs/guides/module-layout.md
+%% source: src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_state.py, src/inferrsi/apps/api.py, src/inferrsi/harness/README.md, src/inferrsi/box/README.md, docs/guides/module-layout.md, docs/architecture.md#L13-L30, docs/benchmarks/benchmark-comparison.md#L29-L38
 %% link: node apps -> modules-01-apps
 %% link: node benchmark -> modules-02-benchmark
 %% link: node Harness -> modules-03-harness
@@ -19,11 +19,11 @@
 %% link: edge box_channel -> interfaces-05-box-control
 %% link: edge box_search -> interfaces-06-box-search
 flowchart TB
-    caller("工程师 / Agent / 宿主"):::neutral --> apps("Apps · 入口与装配<br/>CLI / Python API · Workflows"):::control
-    apps app_knowledge@-->|"Find / Read / Collect"| knowledge("Knowledge · 知识与资源<br/>Catalog · 固定读取 · 版本"):::knowledge
+    caller("工程师 · Agent · 插件宿主"):::neutral --> apps("Apps · 入口与装配<br/>CLI · Python API · 项目检查"):::control
+    apps app_knowledge@-->|"Find · Read · 会话目录"| knowledge("Knowledge · 知识与资源<br/>固定版本 · 适用条件 · 引用"):::knowledge
     apps app_execute@-->|execute_attempt| Harness
     apps app_session@-->|run_session| Harness
-    apps app_assess@-->|"prepare / assess"| benchmark("Benchmark · 评测<br/>任务 · 冻结协议 · 离线裁决"):::decision
+    apps app_assess@-->|"打包任务 · 准备与评测"| benchmark("Benchmark · 任务与规则<br/>冻结协议 · 独立核验"):::decision
 
     subgraph Harness["Harness · 优化会话与执行"]
         direction LR
@@ -31,14 +31,14 @@ flowchart TB
         manager deliver_knowledge@-->|知识交付| indexer("Indexer<br/>上下文 · 收据"):::knowledge
         manager --> analyzer("Analyzer<br/>诊断核验"):::analysis
         manager run_round@-->|轮次请求| executor("Executor<br/>运行 · 取证 · 清理"):::execution
-        executor stage_decision@<-->|"证据 · 决策"| evaluator("Evaluator<br/>阶段裁决"):::decision
-        executor save_record@-->|提交记录| records("Records / RunStore<br/>固定记录与产物"):::neutral
-        records read_trace@-->|固定 Trace| profiler("Profiler<br/>离线回放"):::analysis
+        executor stage_decision@<-->|"证据 · 决策"| evaluator("Evaluator<br/>阶段裁决 · 终评"):::decision
+        executor save_record@-->|提交记录| records("Records / RunStore<br/>固定记录 · 产物 · Trace"):::neutral
+        records read_trace@-->|固定 Trace| profiler("Profiler<br/>离线回放与诊断"):::analysis
         executor --> serving("Serving / Box Search"):::execution
     end
 
     indexer query_knowledge@<-->|"检索 · 固定读取"| knowledge
-    Harness run_target@-->|"Executor · 执行"| target("执行靶<br/>项目检查 · 题包 Worker · 推理设备"):::neutral
+    Harness run_target@-->|"Executor · 执行"| target("执行靶<br/>项目检查 · 任务 Worker · 推理设备"):::neutral
     Harness box_search@-->|"Serving · 筛查 / 正式轮次"| Box
 
     subgraph Box["Box · 靶侧运行时"]

@@ -1,0 +1,25 @@
+%% title: CO-RSI · 从候选答案到独立核验
+%% source: docs/examples/corsi-evaluation.md#L1-L84, src/inferrsi/apps/cli/corsi.py, src/inferrsi/apps/workflows/evaluation.py
+sequenceDiagram
+    participant U as 调用方
+    participant C as CO-RSI
+    participant T as Target
+    participant I as InferRSI
+    participant E as Evaluator
+    U->>C: corsi evaluate · 独立状态目录、答案、上下文
+    C->>C: 固定候选快照与上下文
+    C->>T: 只把 answer.txt 交给 CPU Worker
+    T->>I: prepare · 冻结任务协议
+    T->>I: execute · 记录 attempt 与实际输出
+    T->>I: assess · 独立核验答案
+    I-->>T: prepared、record、assessment 引用
+    T-->>E: 绑定候选与尝试的运行收据
+    E->>I: Benchmark.grade 核对版本、原始记录及判定
+    alt 正确答案 2921
+        E-->>U: PASS · eligible · 得分 1
+    else 答案 0
+        E-->>U: FAIL · ineligible · 得分 0
+    end
+    Note over U,C: 两者外层均可退出 0。任务结论要看内层裁决
+    U->>I: corsi verify · 原状态、独立预期、收据
+    I-->>U: 一致则 verified，不重新评分。混用上下文则 rejected

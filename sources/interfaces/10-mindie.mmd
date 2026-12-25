@@ -1,0 +1,26 @@
+%% title: MindIE-Agent · 离线预测与诊断复核
+%% source: docs/examples/mindie-diagnosis.md#L1-L51, docs/examples/mindie-diagnosis.md#L139-L156, src/inferrsi/apps/cli/mindie.py, docs/dashboard/dashboard-external-records.md
+sequenceDiagram
+    participant U as 调用方
+    participant M as MindIE-Agent
+    participant I as InferRSI
+    participant D as Dashboard
+    alt 内置样例
+        U->>I: mindie import --sample --campaign demo
+    else 导入真实调用的预测
+        U->>U: 保留请求，独立记录候选与调用 ID
+        U->>M: 运行离线仿真
+        M-->>U: 原始 stdout 与退出状态
+        U->>U: 绑定请求、调用与响应，生成收据
+        U->>I: mindie import · 提交预期身份、收据和原始输出
+        I->>I: 核验版本、退出状态、摘要与时间单位
+    end
+    alt 证据不一致或目标目录已存在
+        I-->>U: 拒绝导入，保留原始材料
+    else 校验通过
+        I-->>U: 独立 campaign 与两项来源引用
+        U->>D: dashboard --input 目录
+        D->>I: 重读并核对绑定证据
+        D-->>U: 静态诊断页 · 质量 NOT_RUN，性能 INCONCLUSIVE
+    end
+    Note over U,D: 预测只用于提出假设。设备收益需要独立实测

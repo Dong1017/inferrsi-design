@@ -1,0 +1,27 @@
+%% title: 接入环境 · 基础包与可选依赖
+%% source: docs/examples/verified-wheels.md#L1-L40, docs/quickstart.md, docs/examples/corsi-evaluation.md#L1-L8, docs/examples/mindie-diagnosis.md#L1-L18
+sequenceDiagram
+    participant P as 可信打包方
+    participant U as 工程师
+    participant V as 隔离环境
+    participant I as InferRSI
+    P-->>U: 离线 wheel 目录与锁定哈希的安装清单
+    Note over U,V: 组合包验证环境为 Linux x86-64 · CPython 3.11
+    U->>V: 建立干净虚拟环境，按用途选择清单
+    alt base
+        V->>I: 安装核心与 PyYAML
+        I-->>U: 可导入离线诊断，或核验已有 CPU 收据
+    else corsi 或 mindie
+        V->>I: 加装固定版本的评测器或仿真器
+        I-->>U: 可运行相应的 CPU 评测或调用仿真器
+    else both
+        V->>I: 同一环境安装两套集成
+    end
+    U->>V: pip 按清单离线核验哈希并检查依赖
+    alt 缺包或摘要不符
+        V-->>U: 停止，重新取得可信完整包
+    else 检查通过
+        U->>I: inferrsi --help
+        I-->>U: 选择候选评测或诊断导入
+    end
+    Note over V,I: 运行时不补装依赖。设备实测另行准备

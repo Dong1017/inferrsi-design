@@ -1,5 +1,5 @@
-%% title: 知识检索 · Find、固定 Read、外部与委派
-%% source: src/inferrsi/harness/manager/_state.py#L671-L686, src/inferrsi/harness/manager/_state.py#L824-L861, src/inferrsi/harness/indexer/refs.py#L8-L92, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L181-L185, src/inferrsi/harness/manager/_session_assist.py#L68-L113, src/inferrsi/harness/records/decision_capture.py#L58-L144, src/inferrsi/knowledge/atomic/records.py#L303-L344
+%% title: 会话知识 · 检索、委派与文件引用
+%% source: src/inferrsi/harness/manager/_state.py#L790-L805, src/inferrsi/harness/manager/_state.py#L957-L994, src/inferrsi/harness/indexer/refs.py#L8-L92, src/inferrsi/harness/indexer/find.py, src/inferrsi/harness/indexer/read.py, src/inferrsi/harness/manager/_delegated_find.py, docs/guides/knowledge/knowledge-retrieval-trace.md, docs/guides/operations.md#L266-L270, src/inferrsi/harness/manager/_session_assist.py#L224-L292, src/inferrsi/harness/records/decision_capture.py#L58-L144, src/inferrsi/knowledge/atomic/records.py#L330-L371, docs/guides/operations.md#L220-L232, src/inferrsi/apps/cli/plugin.py#L15-L17, src/inferrsi/harness/indexer/directory.py
 sequenceDiagram
     participant U as Agent / CLI
     participant A as Apps
@@ -18,7 +18,7 @@ sequenceDiagram
         I->>X: 搜索
         X-->>I: locator 等读取参数
     end
-    Note over I: 登记 Find。无阶段普通顺序项目可漏存参照编号 0
+    Note over I: 登记 Find，按会话模式保存参照信息
     I-->>U: 收据 + search_ref · 内置 ref / revision 或外部 read_args
 
     alt Find 后固定读取
@@ -39,7 +39,7 @@ sequenceDiagram
             opt 轮次声明知识引用
                 U->>A: session round 提交材料引用
                 A->>I: 核验交付凭据与材料归属
-                Note over U,I: 普通轮次能引用历史交付<br/>适用性与贡献仍须另证
+                Note over U,I: 服务轮次额外核对参照批次<br/>引用与优化贡献要分开验证
             end
         end
     else 直接读取已有内置引用
@@ -62,8 +62,16 @@ sequenceDiagram
         Note over U,A: 不使用会话 search_ref，也不产生会话交付凭据
     end
 
-    opt 上下文组装
-        U->>A: collect · 查询、筛选、大小上限
+    opt 宿主开启组件视图，且会话允许使用知识目录
+        U->>A: knowledge directory --session S
+        A->>I: 列出会话授权的只读文件
+        I-->>U: 可访问的目录与材料
+        U->>A: knowledge directory --session S --cite ID/FILE
+        A->>I: 核实文件并登记交付
+        I-->>U: reference.path 供 round --knowledge-ref 引用
+    end
+    opt 独立归档选中的材料
+        U->>A: knowledge read --id REF --archive DIR --capture-id ID
         A->>K: KnowledgeReader.collect
-        K-->>A: 上下文草稿 · 可显式归档
+        K-->>A: 保留所选内容与来源
     end

@@ -1,11 +1,11 @@
-%% title: Apps
-%% source: src/inferrsi/apps/api.py, docs/guides/apps.md, docs/guides/module-layout.md
+%% title: Apps · 入口与装配
+%% source: src/inferrsi/apps/api.py, docs/guides/apps.md, docs/guides/module-layout.md, src/inferrsi/apps/cli/plugin.py#L15-L17, docs/architecture.md#L13-L30, docs/examples/verified-wheels.md#L1-L14
 flowchart TB
-    cli("CLI"):::neutral --> apps("Apps 工作流<br/>核对输入 · 绑定端口"):::control
-    api("Python API"):::neutral --> apps
-    apps --> benchmark("Benchmark<br/>准备 / 评测"):::decision
-    apps --> harness("Harness<br/>执行 / 恢复"):::execution
-    apps --> knowledge("Knowledge<br/>Find / Read"):::knowledge
-    benchmark --> output("Apps 发布<br/>结果与证据"):::neutral
+    cli("CLI · Python API"):::neutral --> apps("Apps<br/>读取任务与授权 · 绑定端口"):::control
+    host("插件宿主<br/>选择能力与会话"):::neutral --> apps
+    apps -->|打包任务| benchmark("Benchmark<br/>协议 · 评测规则"):::decision
+    apps -->|项目检查或任务评测器| harness("Harness<br/>执行 · 恢复 · 终评"):::execution
+    apps -->|按需检索| knowledge("Knowledge<br/>查找 · 读取 · 引用"):::knowledge
+    benchmark --> output("Apps 汇总<br/>返回结果与证据引用"):::neutral
     harness --> output
     knowledge --> output

@@ -1,5 +1,5 @@
 %% title: Box · 靶侧运行时
-%% source: src/inferrsi/box/control.py, src/inferrsi/box/endpoint.py, src/inferrsi/box/kernel/witness.py#L119, src/inferrsi/harness/executor/serving/box_resident.py, src/inferrsi/box/repos/vllm_omni/multistage_lab.py#L244
+%% source: src/inferrsi/box/control.py, src/inferrsi/box/endpoint.py, src/inferrsi/box/kernel/witness.py#L119, src/inferrsi/harness/executor/serving/box_resident.py, src/inferrsi/box/repos/vllm_omni/multistage_lab.py#L244, src/inferrsi/box/repos/vllm_omni/multistage.py#L1230-L1301
 %% link: node box -> interfaces-05-box-control
 %% link: node harness -> interfaces-06-box-search
 flowchart TB
@@ -12,3 +12,4 @@ flowchart TB
     adapter("vLLM-Ascend / vLLM-Omni<br/>可选原生适配"):::neutral -.-> lab
     omni("可选 MultiStageOmniLab<br/>按 stage_id · model_role · rank 协调"):::neutral -.->|"多阶段 Omni"| lab
     supervisor("可选常驻 Supervisor<br/>独立进程 · AF_UNIX"):::neutral -.->|"设备租约与热父进程"| lab
+    omni -->|"提交不明或撤销不完整"| isolate("in_doubt · 隔离流水线<br/>保留原代次"):::decision
