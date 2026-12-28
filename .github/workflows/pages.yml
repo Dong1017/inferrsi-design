@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p _site/examples
-          cp index.html interfaces.html problems.html rsi.html decision.html review-20261215.html _site/
+          cp index.html system.html interfaces.html problems.html rsi.html decision.html review-20261215.html _site/
           cp examples/mindie.html _site/examples/
           node scripts/refresh-community.mjs _site/community.html
 
